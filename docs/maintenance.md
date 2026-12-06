@@ -10,9 +10,9 @@ This page describes the release pipeline as it exists in the repository. It is m
 
 ## Branches and versions
 
-Work happens on `dev`. A release merges `dev` into `main` with a `merge: <summary>` commit, then a GitHub Release is published on `main` with a `vX.Y.Z` tag. Versions are not written in any file: the AUR scripts read the version from the latest GitHub Release, and the VCS package derives its version from the distance to that tag.
+Work happens on `dev`. A release merges `dev` into `main` with a `merge: <summary>` commit, then a GitHub Release is published on `main` with a `vX.Y.Z` tag. Versions are not written in any source file: the AUR scripts read the version from the latest GitHub Release, and the VCS package derives its version from the distance to that tag.
 
-Hyprism is in its `0.1.x` series. Each release increments the patch number, including releases that add features. Release notes use a short `## Changes` list written for users.
+Hyprism uses semantic version tags in the form `vX.Y.Z`. While the project is in the `0.x` series, additive features and incompatible changes increment the minor number and reset the patch number; compatible fixes and documentation-only updates increment the patch number. The `0.x` series does not promise a stable compatibility contract. The release from `0.1.24` to `0.2.0` starts the next feature series. Release notes use a short `## Changes` list written for users. After `1.0.0`, incompatible changes use the major number.
 
 ## Release flow
 
@@ -32,6 +32,8 @@ flowchart LR
 | `aur-stable.yml` | Published GitHub Release, every six hours, or manual run | Updates `hyprism-shell` to the latest release |
 
 Both AUR workflows run `scripts/aur/publish` in an Arch Linux container as an unprivileged user. For the stable package, the script downloads the release tarball, computes its SHA-256, fills `packaging/aur/hyprism-shell/PKGBUILD.in`, and resets `pkgrel` to `1` for a new version or increments it when only the recipe changed. It regenerates `.SRCINFO` with `makepkg --printsrcinfo` and pushes to the AUR over SSH with the `AUR_SSH_PRIVATE_KEY` secret. The scheduled run makes the stable package converge even if a release-triggered run fails. When nothing changed, no commit is pushed.
+
+After publishing, refresh `website/src/data/releases.json` from the GitHub Releases API with `make website-releases-sync`, commit the archive update on `main`, then merge `main` back into `dev` to keep the development branch current.
 
 Both packages install through `make install-system PREFIX=/usr`, which copies `config/`, `themes/`, `wallpapers/`, and the runtime scripts to `/usr/share/hyprism`, installs `hyprism-shell` to `/usr/bin`, and installs the PAM service. The documentation, website, assets, and tests are not packaged.
 
