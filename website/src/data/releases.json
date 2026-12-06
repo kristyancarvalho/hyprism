@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.2.0",
+    "version": "0.2.0",
+    "title": "Hyprism 0.2.0",
+    "publishedAt": "2026-12-06T02:53:23Z",
+    "url": "https://github.com/kristyancarvalho/hyprism/releases/tag/v0.2.0",
+    "tagUrl": "https://github.com/kristyancarvalho/hyprism/tree/v0.2.0",
+    "body": "## Changes\n\n- Adds `Ctrl+Super+G` to open GitHub in Chromium.\n- Adds contribution and security policies, and documents the `0.x` semantic versioning and release workflow.\n\n**Full changelog:** https://github.com/kristyancarvalho/hyprism/compare/v0.1.24...v0.2.0\n"
+  },
+  {
     "tag": "v0.1.24",
     "version": "0.1.24",
     "title": "Hyprism 0.1.24",
