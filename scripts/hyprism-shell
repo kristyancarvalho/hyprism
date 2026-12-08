@@ -119,6 +119,17 @@ def hyprland_appearance():
     return module
 
 
+def power_saver_command(args):
+    path = root_dir() / "scripts/system/power_saver.py"
+    specification = importlib.util.spec_from_file_location("hyprism_power_saver", path)
+    if not specification or not specification.loader:
+        raise SystemExit(f"Power saver backend could not be loaded: {path}")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    print(module.run(args.action, configuration(), hyprland_appearance()))
+    return 0
+
+
 def config_path():
     configured = os.environ.get("HYPRISM_CONFIG")
     return Path(configured).expanduser() if configured else Path.home() / ".config/hyprism/user.json"
@@ -1412,6 +1423,8 @@ def parser():
     commands.add_parser("lock", help="lock the session (use --hyprlock for the legacy fallback)").add_argument("--hyprlock", action="store_true", help="use Hyprlock instead of the Quickshell lock screen")
     commands.add_parser("reload", help="reload Quickshell")
     commands.add_parser("recording", help="open the screen recording selector")
+    power_saver = commands.add_parser("power-saver", help="manage the power saver mode")
+    power_saver.add_argument("action", choices=("status", "on", "off", "toggle", "sync"), nargs="?", default="status")
     night_mode = commands.add_parser("night-mode", help="set the night mode")
     night_mode.add_argument("state", choices=("on", "off", "toggle"), nargs="?", default="toggle")
     panel = commands.add_parser("open", help="open a shell panel")
@@ -1450,6 +1463,8 @@ def main():
         return layout_command(args)
     if args.command == "keyboard":
         return keyboard_command(args)
+    if args.command == "power-saver":
+        return power_saver_command(args)
     if args.command == "services":
         return services_command(args)
     if args.command == "wallpaper":

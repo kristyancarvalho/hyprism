@@ -207,11 +207,9 @@ Item {
                     id: saverAction
                     width: (parent.width - 8) / 2
                     theme: panel.theme
-                    label: controller.system.powerProfile.available ? I18n.tr("hub.powerSaver") : I18n.tr("hub.powerUnavailable")
+                    label: I18n.tr("hub.powerSaver")
                     iconName: "powerSaver"
                     active: controller.powerSaver
-                    available: controller.system.powerProfile.available
-                    pending: controller.pendingPowerSaver
                     onActiveFocusChanged: if (activeFocus) panel.selectedAction = 3
                     onClicked: controller.togglePowerSaver()
                 }

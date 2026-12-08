@@ -228,6 +228,18 @@ ShellRoot {
     }
     Timer { id: themeFileRetry; interval: 250; onTriggered: themeFile.reload() }
 
+    FileView {
+        id: powerSaverFile
+        path: theme.cacheDir + "/state/power-saver.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try { controller.applyPowerSaverState(JSON.parse(text()), false) }
+            catch (error) { console.warn("invalid power saver state:", String(error)) }
+        }
+    }
+
     Component.onCompleted: {
         writeState("locking")
         refresh()

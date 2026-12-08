@@ -13,8 +13,8 @@ PanelWindow {
     property int overflowCount: 0
     property bool suppressed: false
     property bool removalPending: false
-    readonly property int fadeDuration: Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationFast, Design.animationFast)))
-    readonly property int motionDuration: Math.max(fadeDuration, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
+    readonly property int fadeDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationFast, Design.animationFast)))
+    readonly property int motionDuration: Design.reducedMotion ? 1 : Math.max(fadeDuration, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
     signal dismissRequested(var notification)
     signal notificationClosed(var notification)
 

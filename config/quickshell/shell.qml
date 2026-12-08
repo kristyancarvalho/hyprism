@@ -311,6 +311,7 @@ ShellRoot {
         Design.cornerRadiusPreset = shellController.config.shell.cornerRadiusPreset
         shellController.configurationRevision += 1
         updateThemeSchedule()
+        shellController.syncPowerSaver()
         configError = ""
     }
     function applyPresets(raw: string): void {
@@ -520,7 +521,6 @@ ShellRoot {
         function layout(value: string): void {
             if (["scrolling", "dwindle"].indexOf(value) >= 0) shellController.showOsd(I18n.tr("osd.layout"), I18n.tr(value === "scrolling" ? "themeSettings.layoutScrolling" : "themeSettings.layoutDwindle"))
         }
-        function power(value: string): void { shellController.showOsd(I18n.tr("hub.powerSaver"), value === "power-saver" ? I18n.tr("profile.powerSaver") : I18n.tr("profile.balanced")) }
     }
     IpcHandler {
         target: "development"
@@ -636,6 +636,24 @@ ShellRoot {
         onFileChanged: reload()
         onLoadFailed: configRetry.restart()
     }
+    FileView {
+        id: powerSaverFile
+        property bool loadedOnce: false
+        path: shellTheme.cacheDir + "/state/power-saver.json"
+        watchChanges: true
+        printErrors: false
+        onLoaded: {
+            try {
+                shellController.applyPowerSaverState(JSON.parse(text()), loadedOnce)
+                loadedOnce = true
+            } catch (error) {
+                console.warn("invalid power saver state", error)
+            }
+        }
+        onFileChanged: reload()
+        onLoadFailed: powerSaverRetry.restart()
+    }
+    Timer { id: powerSaverRetry; interval: 2000; onTriggered: powerSaverFile.reload() }
     ListModel { id: popupNotifications; dynamicRoles: true }
     FileView {
         id: themeFile

@@ -56,9 +56,10 @@ QtObject {
     readonly property int radiusIslandCompact: radiusDefault
     readonly property int radiusIslandExpanded: radiusLarge
     readonly property int compactRadius: radiusDefault
-    readonly property int animationInstant: 80
-    readonly property int animationFast: 110
-    readonly property int animationMorph: 150
+    property bool reducedMotion: false
+    readonly property int animationInstant: reducedMotion ? 0 : 80
+    readonly property int animationFast: reducedMotion ? 0 : 110
+    readonly property int animationMorph: reducedMotion ? 0 : 150
     readonly property int easingEnter: Easing.OutQuart
     readonly property int easingExit: Easing.InCubic
     readonly property int easingMorph: Easing.OutQuart

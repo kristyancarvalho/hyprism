@@ -108,8 +108,7 @@
     "brightness": "Brilho",
     "nightMode": "Modo noturno",
     "nightModeUnavailable": "Modo noturno indisponível",
-    "powerSaver": "Economia de energia",
-    "powerUnavailable": "Energia indisponível"
+    "powerSaver": "Economia de energia"
   },
   "themeSchedule": {
     "title": "Opções do tema claro",
@@ -257,10 +256,6 @@
   "media": {
     "unknownTrack": "Faixa sem título",
     "unknownArtist": "Artista desconhecido"
-  },
-  "profile": {
-    "powerSaver": "Economia",
-    "balanced": "Equilibrado"
   },
   "osd": {
     "layout": "Layout",

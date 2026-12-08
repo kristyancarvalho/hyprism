@@ -9,6 +9,7 @@ Item {
     required property var controller
     readonly property string rootDir: controller.rootDir
     readonly property string networkInterface: Design.safeText(controller.widgetConfig("network").interface, "auto")
+    readonly property bool reducedEffects: controller.reducedEffects
     function refresh() {
         if (!weather.running) weather.running = true
     }
@@ -17,9 +18,10 @@ Item {
         restart.restart()
     }
     onNetworkInterfaceChanged: synchronize()
+    onReducedEffectsChanged: synchronize()
     Process {
         id: stream
-        command: ["python3", service.rootDir + "/scripts/system/state-daemon.py", service.networkInterface]
+        command: ["python3", service.rootDir + "/scripts/system/state-daemon.py", service.networkInterface].concat(service.reducedEffects ? ["--power-saver"] : [])
         stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.updateSystem(JSON.parse(data)); service.controller.systemServiceAvailable = true } catch (error) { console.warn("hyprism state parse", error) } } }
         onExited: { service.controller.systemServiceAvailable = false; restart.start() }
     }

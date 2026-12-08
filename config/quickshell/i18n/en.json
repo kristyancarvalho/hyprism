@@ -108,8 +108,7 @@
     "brightness": "Brightness",
     "nightMode": "Night mode",
     "nightModeUnavailable": "Night mode unavailable",
-    "powerSaver": "Power saver",
-    "powerUnavailable": "Power unavailable"
+    "powerSaver": "Power saver"
   },
   "themeSchedule": {
     "title": "Light theme options",
@@ -257,10 +256,6 @@
   "media": {
     "unknownTrack": "Untitled track",
     "unknownArtist": "Unknown artist"
-  },
-  "profile": {
-    "powerSaver": "Power saver",
-    "balanced": "Balanced"
   },
   "osd": {
     "layout": "Layout",

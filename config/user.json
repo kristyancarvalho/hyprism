@@ -62,6 +62,12 @@
       "media": true
     }
   },
+  "powerSaver": {
+    "autoOnBattery": true,
+    "reduceEffects": true,
+    "onEnable": [],
+    "onDisable": []
+  },
   "weather": {
     "enabled": true,
     "location": "São Paulo",

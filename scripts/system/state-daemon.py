@@ -202,8 +202,12 @@ def temperature():
 
 tick = 0
 preferred_interface = sys.argv[1] if len(sys.argv) > 1 else "auto"
+power_saver = "--power-saver" in sys.argv[2:]
+interval = 3 if power_saver else 1
+probe_ticks = 1 if power_saver else 3
+slow_ticks = 2 if power_saver else 5
 while True:
-    if tick % 3 == 0:
+    if tick % probe_ticks == 0:
         cached["audio"] = volume()
         cached["microphone"] = volume("@DEFAULT_AUDIO_SOURCE@")
         cached["networkIdentity"] = network_identity(preferred_interface)
@@ -211,8 +215,9 @@ while True:
         cached["brightness"] = brightness()
         cached["nightMode"] = night_mode()
         cached["powerProfile"] = power_profile()
-        cached["gpu"] = gpu()
-    if tick % 5 == 0:
+        if not power_saver:
+            cached["gpu"] = gpu()
+    if tick % slow_ticks == 0:
         cached["bluetooth"] = bluetooth()
         cached["temperature"] = temperature()
     state = {
@@ -231,4 +236,4 @@ while True:
     }
     print(json.dumps(state), flush=True)
     tick += 1
-    time.sleep(1)
+    time.sleep(interval)

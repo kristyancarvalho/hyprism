@@ -22,6 +22,7 @@ icon: keyboard
 | `Super+L` | Lock with the Quickshell lock screen |
 | `Super+M` | Log out through `scripts/system/logout`, the same helper as the power menu |
 | `Super+Ctrl+S` | Toggle night mode |
+| `Super+Shift+I` | Toggle the [power saver mode](configuration.md#power-saver) |
 | `Super+B` | Open Zen Browser |
 | `Super+1…0` | Go to workspaces 1–10 |
 | `Super+Shift+Space` | Toggle normal workspaces between scrolling and dwindle, with a brief on-screen indicator |
