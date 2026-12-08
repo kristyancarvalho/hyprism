@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.3.0",
+    "version": "0.3.0",
+    "title": "Hyprism 0.3.0",
+    "publishedAt": "2026-12-08T19:06:20Z",
+    "url": "https://github.com/kristyancarvalho/hyprism/releases/tag/v0.3.0",
+    "tagUrl": "https://github.com/kristyancarvalho/hyprism/tree/v0.3.0",
+    "body": "## Changes\n\n- Power saver is now a full mode: it turns off compositor animations, blur and shadows, shortens shell animations, polls the system less often and stops querying the NVIDIA GPU so it can sleep.\n- It turns on when you unplug the charger and off when you plug it back in. A manual choice lasts until the power source changes.\n- New `powerSaver` section in `user.json` to configure this behavior and run your own commands when the mode turns on or off.\n- New `hyprism-shell power-saver status|on|off|toggle|sync` command.\n- Turning the mode off restores the power profile you had before, instead of always selecting `balanced`.\n\nLetting an NVIDIA GPU suspend also requires runtime power management to be enabled on your system, which Hyprism does not change.\n\n**Full changelog:** https://github.com/kristyancarvalho/hyprism/compare/v0.2.0...v0.3.0\n"
+  },
+  {
     "tag": "v0.2.0",
     "version": "0.2.0",
     "title": "Hyprism 0.2.0",
