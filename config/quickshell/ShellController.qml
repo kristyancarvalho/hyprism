@@ -29,11 +29,9 @@ Item {
     property int networkPromptHeight: 0
     property int configurationRevision: 0
     property bool pendingNightMode: false
-    property bool pendingPowerSaver: false
     property bool pendingWifi: false
     property bool pendingBluetooth: false
     property bool desiredNightMode: false
-    property bool desiredPowerSaver: false
     property bool desiredWifi: false
     property bool desiredBluetooth: false
     property bool systemServiceAvailable: false
@@ -48,7 +46,11 @@ Item {
     readonly property string recordingOutputPath: recordingService ? Design.safeText(recordingService.outputPath, "") : ""
     readonly property string recordingProcessId: recordingService && recordingService.ownedProcessId ? String(recordingService.ownedProcessId) : ""
     readonly property bool nightMode: system.nightMode.available && system.nightMode.enabled
-    readonly property bool powerSaver: system.powerProfile.available && system.powerProfile.mode === "power-saver"
+    property var powerSaverState: ({ active: false, reduceEffects: true })
+    readonly property bool powerSaver: powerSaverState.active === true
+    readonly property bool reducedEffects: powerSaver && powerSaverState.reduceEffects !== false
+    readonly property string batteryStatus: system.battery.available ? String(system.battery.status) : ""
+    onBatteryStatusChanged: if (batteryStatus) syncPowerSaver()
     readonly property bool lightTheme: config.appearance && config.appearance.mode === "light"
     readonly property var themePalettes: ["wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"]
     readonly property string themePalette: config.appearance && themePalettes.indexOf(config.appearance.palette) >= 0 ? config.appearance.palette : "wallpaper"
@@ -381,13 +383,23 @@ Item {
         run([rootDir + "/scripts/hyprism-shell", "theme", "reset"])
     }
 
+    function powerSaverCommand(action) {
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "power-saver", action])
+    }
+
     function togglePowerSaver() {
-        if (!system.powerProfile.available) { showOsd(I18n.tr("hub.powerSaver"), I18n.tr("common.unavailable")); return }
-        if (pendingPowerSaver) return
-        desiredPowerSaver = !powerSaver
-        pendingPowerSaver = true
-        run([rootDir + "/scripts/system/action", "power-save", desiredPowerSaver ? "power-saver" : "balanced"])
-        stateRequestTimeout.restart()
+        powerSaverCommand("toggle")
+    }
+
+    function syncPowerSaver() {
+        powerSaverCommand("sync")
+    }
+
+    function applyPowerSaverState(state, announce) {
+        const wasActive = powerSaver
+        powerSaverState = state
+        Design.reducedMotion = reducedEffects
+        if (announce && wasActive !== powerSaver) showOsd(I18n.tr("hub.powerSaver"), powerSaver ? I18n.tr("common.enabled") : I18n.tr("common.disabled"))
     }
 
     function toggleWifi() {
@@ -449,10 +461,6 @@ Item {
         if (pendingNightMode && system.nightMode.available && system.nightMode.enabled === desiredNightMode) {
             pendingNightMode = false
             showOsd(I18n.tr("hub.nightMode"), desiredNightMode ? I18n.tr("common.enabled") : I18n.tr("common.disabled"))
-        }
-        if (pendingPowerSaver && system.powerProfile.available && powerSaver === desiredPowerSaver) {
-            pendingPowerSaver = false
-            showOsd(I18n.tr("hub.powerSaver"), desiredPowerSaver ? I18n.tr("common.enabled") : I18n.tr("common.disabled"))
         }
         if (pendingWifi && system.network.wifiAvailable && system.network.wifiEnabled === desiredWifi) {
             pendingWifi = false
@@ -980,9 +988,8 @@ Item {
         id: stateRequestTimeout
         interval: 4500
         onTriggered: {
-            const failed = pendingNightMode || pendingPowerSaver || pendingWifi || pendingBluetooth
+            const failed = pendingNightMode || pendingWifi || pendingBluetooth
             pendingNightMode = false
-            pendingPowerSaver = false
             pendingWifi = false
             pendingBluetooth = false
             if (failed) showOsd(I18n.tr("widgets.system"), I18n.tr("status.systemFailure"))

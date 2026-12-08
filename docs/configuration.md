@@ -87,6 +87,26 @@ These are independent of the desktop widgets. See [Lock screen](lockscreen.md).
 | `weather.latitude`, `weather.longitude`, `weather.timezone` | São Paulo | Resolved by the CLI through Open-Meteo geocoding |
 | `weather.refreshMinutes` | `30` | Refresh interval |
 
+### Power saver
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `powerSaver.autoOnBattery` | `true` | Turn the mode on when the charger is unplugged and off when it returns |
+| `powerSaver.reduceEffects` | `true` | Disable compositor animations, blur and shadows, shorten shell animations, poll the system less often and stop querying the NVIDIA GPU |
+| `powerSaver.onEnable` | `[]` | Commands run when the mode turns on |
+| `powerSaver.onDisable` | `[]` | Commands run when the mode turns off |
+
+Toggle it from the Hub, with `Super+Shift+I`, or with `hyprism-shell power-saver on|off|toggle`. A manual choice lasts until the power source changes. With `power-profiles-daemon` installed, the mode also selects the `power-saver` profile and restores the previous one afterwards.
+
+Commands run in order through `sh -c`, only when the mode actually changes, so restarting the shell does not repeat them. Each one has 30 seconds; a failure does not stop the next. Their output goes to `~/.cache/hyprism/state/power-saver.log`. They run as your user, so anything that needs root must be granted to your user beforehand.
+
+```json
+"powerSaver": {
+  "onEnable": ["brightnessctl -c backlight set 40%", "rfkill block bluetooth"],
+  "onDisable": ["brightnessctl -c backlight set 100%", "rfkill unblock bluetooth"]
+}
+```
+
 ## Environment variables
 
 These variables are read by the scripts and the shell. They are mostly useful for development and testing.

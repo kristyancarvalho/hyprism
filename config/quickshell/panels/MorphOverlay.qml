@@ -23,7 +23,7 @@ PanelWindow {
     readonly property int safeWidth: Math.max(320, availableWidth - 32)
     readonly property int safeHeight: Math.max(Design.compactBarHeight, availableHeight - Design.compactTopMargin(controller.config.shell) - 16)
     readonly property int compactWidth: Design.compactWidth(controller.config.shell, availableWidth)
-    readonly property int morphDuration: Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
+    readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
     readonly property int morphWidthRounded: Math.round(morphWidth)
     readonly property int morphHeightRounded: Math.round(morphHeight)
     readonly property int shadowTopInset: Math.min(Design.surfaceShadowExtent, Design.compactTopMargin(controller.config.shell))

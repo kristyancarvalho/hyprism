@@ -61,6 +61,10 @@ def layout_path():
     return cache_dir() / "theme/layout.lua"
 
 
+def power_path():
+    return cache_dir() / "theme/power.lua"
+
+
 def write_atomic(target, content):
     target.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(prefix=f".{target.stem}.", dir=target.parent)
@@ -114,6 +118,8 @@ def apply_runtime(value):
     if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return
     blur = value["blur"]
+    if power_path().is_file():
+        blur = dict(blur, enabled=False)
     request = (
         "hl.config({ decoration = { "
         f'rounding = {value["rounding"]}, '

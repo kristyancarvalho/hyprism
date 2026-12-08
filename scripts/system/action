@@ -99,10 +99,5 @@ case "${1:-}" in
     else systemctl --user stop hyprism-hyprsunset.service && notify night disabled
     fi
     ;;
-  power-save)
-    profile=${2:-power-saver}
-    powerprofilesctl set "$profile" >/dev/null 2>&1
-    notify power "$profile"
-    ;;
-  *) printf 'Usage: %s {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down|brightness-set|color-picker|clipboard-watch|clipboard-store|clipboard-restore|clipboard-delete|clipboard-clear|night-mode|power-save}\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down|brightness-set|color-picker|clipboard-watch|clipboard-store|clipboard-restore|clipboard-delete|clipboard-clear|night-mode}\n' "$0" >&2; exit 2 ;;
 esac
