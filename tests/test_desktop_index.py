@@ -35,8 +35,28 @@ class DesktopIndexTest(unittest.TestCase):
             self.assertEqual(roots[0], home / "data/applications")
             self.assertIn(pathlib.Path("/opt/share/applications"), roots)
             self.assertIn(pathlib.Path("/usr/share/applications"), roots)
+            self.assertIn(home / "data/flatpak/exports/share/applications", roots)
             self.assertIn(home / ".local/share/flatpak/exports/share/applications", roots)
             self.assertIn(pathlib.Path("/var/lib/flatpak/exports/share/applications"), roots)
+
+    def test_flatpak_entry_under_custom_xdg_data_home_is_indexed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = pathlib.Path(temporary) / "home"
+            data_home = home / "custom-data"
+            flatpak_apps = data_home / "flatpak/exports/share/applications"
+            self.write_entry(flatpak_apps, "org.example.App", [
+                "Type=Application",
+                "Name=Flatpak App",
+                "Exec=true",
+            ])
+            with mock.patch.dict(os.environ, {
+                "HOME": str(home),
+                "XDG_DATA_HOME": str(data_home),
+                "XDG_DATA_DIRS": "/usr/share",
+            }, clear=False), mock.patch("pathlib.Path.home", return_value=home):
+                with mock.patch.object(desktop_index, "application_roots", return_value=[flatpak_apps]):
+                    entries = desktop_index.desktop_entries()
+            self.assertEqual([entry["name"] for entry in entries], ["Flatpak App"])
 
     def test_duplicate_keys_use_the_last_value(self):
         with tempfile.TemporaryDirectory() as temporary:

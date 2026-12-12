@@ -24,6 +24,7 @@ def application_roots():
     roots = [data_home / 'applications']
     roots.extend(pathlib.Path(directory) / 'applications' for directory in data_dirs if directory)
     roots.extend([
+        data_home / 'flatpak/exports/share/applications',
         pathlib.Path.home() / '.local/share/flatpak/exports/share/applications',
         pathlib.Path('/var/lib/flatpak/exports/share/applications')
     ])
