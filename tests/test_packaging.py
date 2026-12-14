@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingTests(unittest.TestCase):
+    def test_colloid_uses_gtk_window_buttons(self):
+        patch = (ROOT / "config/matugen/colloid-matugen.patch").read_text(encoding="utf-8")
+        self.assertIn("+$window_button: 'normal';", patch)
+
     def test_installer_invalidates_colloid_when_source_patch_changes(self):
         installer = (ROOT / "install.sh").read_text(encoding="utf-8")
         self.assertIn('colloid_patch_hash=$(sha256sum "$runtime_root/config/matugen/colloid-matugen.patch"', installer)
