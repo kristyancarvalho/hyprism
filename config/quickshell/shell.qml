@@ -284,7 +284,6 @@ ShellRoot {
         const incomingOpacity = Number(incomingShell.surfaceOpacity)
         const incomingRadius = incomingShell.cornerRadiusPreset
         const incomingBlur = incomingShell.blurPreset
-        const incomingBar = incomingShell.bar && typeof incomingShell.bar === "object" ? incomingShell.bar : Object.assign({}, Design.barFromLegacy(incomingShell))
         shellController.config = {
             paths: parsed.paths || {},
             appearance: {
@@ -304,7 +303,7 @@ ShellRoot {
                 surfaceOpacity: Number.isFinite(incomingOpacity) && incomingOpacity >= .5 && incomingOpacity <= 1 ? incomingOpacity : defaultShell.surfaceOpacity,
                 cornerRadiusPreset: Number.isInteger(incomingRadius) && incomingRadius >= 0 && incomingRadius <= 3 ? incomingRadius : defaultShell.cornerRadiusPreset,
                 blurPreset: Number.isInteger(incomingBlur) && incomingBlur >= 0 && incomingBlur <= 3 ? incomingBlur : defaultShell.blurPreset,
-                bar: Design.barConfig({ bar: incomingBar }),
+                bar: shellController.barFromShell(incomingShell),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
                 widgets: shellController.mergedWidgetConfig(incomingShell.widgets || {})
             })

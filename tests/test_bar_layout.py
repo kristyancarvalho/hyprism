@@ -85,6 +85,20 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("barItems.media && controller.mediaAvailable()", overlay)
         self.assertIn("visible: window.barItems.clock", overlay)
 
+    def test_lock_prompt_follows_the_bar_and_lands_on_it(self):
+        lock = self.read("lockscreen/LockPanel.qml")
+        for name in ("controller.barEdge", "controller.barAlign", "controller.barFill", "controller.barVertical", "Design.barThickness(shellConfig)", "Design.barLength(shellConfig"):
+            self.assertIn(name, lock)
+        self.assertNotIn("anchors.top", lock.split("ListModel")[0])
+        self.assertIn("width: restWidth + (finalWidth - restWidth) * progress", lock)
+        self.assertIn("height: restHeight + (finalHeight - restHeight) * progress", lock)
+        surface = self.read("lockscreen/LockSurface.qml")
+        self.assertIn("screenHeight: root.height", surface)
+        self.assertEqual(surface.count("surface.insets."), 5)
+        config = self.read("lockscreen.qml")
+        self.assertIn("bar: controller.barFromShell(incoming)", config)
+        self.assertIn("Design.barLengths = barLengths", config)
+
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
             with self.subTest(relative=relative):

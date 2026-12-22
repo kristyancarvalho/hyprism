@@ -11,6 +11,7 @@ WlSessionLockSurface {
     required property string background
     required property bool weatherEnabled
     required property bool mediaEnabled
+    readonly property var insets: Design.barInsets(controller.config.shell)
     signal surfaceReady()
     color: theme.colors.background
 
@@ -78,8 +79,8 @@ WlSessionLockSurface {
             wanted: surface.session.secure && surface.weatherEnabled
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            anchors.leftMargin: Design.spacingLg
-            anchors.bottomMargin: Design.spacingLg
+            anchors.leftMargin: Design.spacingLg + surface.insets.left
+            anchors.bottomMargin: Design.spacingLg + surface.insets.bottom
             opacity: 1 - surface.session.morphProgress
         }
 
@@ -89,7 +90,7 @@ WlSessionLockSurface {
             wanted: surface.session.secure && surface.mediaEnabled
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Design.spacingLg
+            anchors.bottomMargin: Design.spacingLg + surface.insets.bottom
             opacity: 1 - surface.session.morphProgress
         }
 
@@ -98,8 +99,8 @@ WlSessionLockSurface {
             theme: surface.theme
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: Design.spacingLg
-            anchors.bottomMargin: Design.spacingLg
+            anchors.rightMargin: Design.spacingLg + surface.insets.right
+            anchors.bottomMargin: Design.spacingLg + surface.insets.bottom
             opacity: 1 - surface.session.morphProgress
         }
 
@@ -108,6 +109,7 @@ WlSessionLockSurface {
             controller: surface.controller
             theme: surface.theme
             screenWidth: root.width
+            screenHeight: root.height
         }
     }
 }

@@ -407,6 +407,12 @@ Item {
         barCommand(["align", "set", align])
     }
 
+    function barFromShell(incomingShell) {
+        const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
+        const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
+        return Design.barConfig({ bar: stored })
+    }
+
     function setBarFill(enabled) {
         if (enabled === bar.fill) return
         updateBar({ fill: enabled })

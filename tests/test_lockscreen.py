@@ -345,9 +345,11 @@ class LockscreenSecurityContractTests(unittest.TestCase):
 
     def test_panel_is_narrower_than_the_bar_and_morphs_to_its_width(self):
         panel = self.sources["LockPanel.qml"]
-        self.assertIn("barWidth * .62", panel)
-        self.assertIn("restWidth + (barWidth - restWidth) * session.morphProgress", panel)
-        self.assertIn("Design.compactWidth(shellConfig, screenWidth)", panel)
+        self.assertIn("* .62", panel)
+        self.assertIn("width: restWidth + (finalWidth - restWidth) * progress", panel)
+        self.assertIn("height: restHeight + (finalHeight - restHeight) * progress", panel)
+        self.assertIn("readonly property real progress: session.morphProgress", panel)
+        self.assertIn("Design.barLength(shellConfig", panel)
 
     def test_release_follows_the_morph_and_requires_authentication(self):
         self.assertIn("onUnlockGranted: root.beginRelease()", self.entry)
