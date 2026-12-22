@@ -88,7 +88,7 @@ PanelWindow {
             return { width: compactWidth, height: compactHeight, radius: compactRadius }
         } else if (mode === "hover" && vertical) {
             width = Design.barExpandedThickness
-            height = Math.min(compactHeight, detailsHeight())
+            height = fill ? compactHeight : Math.min(compactHeight, detailsHeight())
         } else if (mode === "hover") {
             width = fill ? compactWidth : Math.min(safeWidth, 860)
             height = mediaShown ? 88 : 64
@@ -353,15 +353,24 @@ PanelWindow {
                 anchors.rightMargin: Design.spacingLg
                 spacing: Design.spacingSm
 
-            WorkspaceStrip {
-                visible: window.barItems.workspaces
-                Layout.alignment: Qt.AlignVCenter
-                shellScreen: window.shellScreen
-                theme: window.theme
+            Item {
+                Layout.fillWidth: window.fill
+                Layout.preferredWidth: window.fill ? 1 : leftWorkspaces.width
+                Layout.preferredHeight: 60
+
+                WorkspaceStrip {
+                    id: leftWorkspaces
+                    visible: window.barItems.workspaces
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    shellScreen: window.shellScreen
+                    theme: window.theme
+                }
             }
 
             Item {
-                Layout.fillWidth: true
+                Layout.fillWidth: !window.fill
+                Layout.preferredWidth: window.fill ? 410 : -1
                 Layout.minimumWidth: 80
                 Layout.maximumWidth: 410
                 Layout.preferredHeight: 60
@@ -461,8 +470,15 @@ PanelWindow {
                 }
             }
 
+            Item {
+                Layout.fillWidth: window.fill
+                Layout.preferredWidth: window.fill ? 1 : rightGroup.implicitWidth
+                Layout.preferredHeight: 60
+
             RowLayout {
-                Layout.alignment: Qt.AlignVCenter
+                id: rightGroup
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: Design.compactItemSpacing
 
                 CompactBarItem {
@@ -507,6 +523,7 @@ PanelWindow {
                     labelMaximumWidth: 105
                     filled: false
                 }
+            }
             }
             }
         }

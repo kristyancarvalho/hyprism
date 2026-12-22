@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import ".."
 
 Item {
@@ -8,34 +9,61 @@ Item {
     required property var theme
     required property var notifications
     readonly property var items: controller.barItems
+    readonly property bool zoned: controller.barFill
     readonly property bool mediaShown: items.media && controller.mediaPlaying()
-    readonly property bool hasTime: items.clock || items.weather && controller.weather.temperature !== null
+    readonly property bool weatherShown: items.weather && controller.weather.temperature !== null
+    readonly property bool hasTime: items.clock || weatherShown
+    readonly property bool hasTop: items.workspaces || mediaShown
     readonly property bool hasStatus: items.network || items.bluetooth && controller.system.bluetooth.available || items.battery && controller.system.battery.available
-    readonly property int rowWidth: width - Design.spacingMd * 2
 
-    Column {
-        id: stack
-        anchors.centerIn: parent
-        width: details.rowWidth
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.leftMargin: Design.spacingMd
+        anchors.rightMargin: Design.spacingMd
+        anchors.topMargin: Design.spacingLg
+        anchors.bottomMargin: Design.spacingLg
         spacing: Design.spacingSm
+
+        Item {
+            Layout.fillHeight: true
+            visible: !details.zoned
+        }
 
         WorkspaceStrip {
             visible: details.items.workspaces
+            Layout.alignment: Qt.AlignLeft
             shellScreen: details.shellScreen
             theme: details.theme
         }
 
+        CompactBarItem {
+            visible: details.mediaShown
+            Layout.fillWidth: true
+            theme: details.theme
+            iconName: "media"
+            label: details.controller.mediaArtist() + " — " + details.controller.mediaTitle()
+            leading: true
+            labelMaximumWidth: Math.max(0, width - Design.compactIconSize - Design.compactItemSpacing)
+            filled: false
+            horizontalPadding: 0
+        }
+
         Rectangle {
-            visible: details.items.workspaces && (details.hasTime || details.mediaShown || details.hasStatus)
-            width: parent.width
-            height: 1
+            visible: !details.zoned && details.hasTop && (details.hasTime || details.hasStatus || details.controller.recording)
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
             color: details.theme.colors.mutedForeground
             opacity: .25
         }
 
+        Item {
+            Layout.fillHeight: true
+            visible: details.zoned
+        }
+
         Row {
             visible: details.controller.recording
-            height: Design.compactItemHeight
+            Layout.preferredHeight: Design.compactItemHeight
             spacing: Design.spacingSm
 
             Rectangle {
@@ -57,19 +85,20 @@ Item {
         }
 
         DndIndicator {
-            width: parent.width
+            Layout.fillWidth: true
             theme: details.theme
             notifications: details.notifications
         }
 
         Item {
             visible: details.hasTime
-            width: parent.width
-            height: timeColumn.height
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.max(timeColumn.visible ? timeColumn.height : 0, Design.compactItemHeight)
 
             Column {
                 id: timeColumn
                 visible: details.items.clock
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
 
                 Text {
@@ -90,7 +119,7 @@ Item {
             }
 
             CompactBarItem {
-                visible: details.items.weather && details.controller.weather.temperature !== null
+                visible: details.weatherShown
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 theme: details.theme
@@ -101,29 +130,22 @@ Item {
             }
         }
 
-        CompactBarItem {
-            visible: details.mediaShown
-            width: parent.width
-            theme: details.theme
-            iconName: "media"
-            label: details.controller.mediaArtist() + " — " + details.controller.mediaTitle()
-            leading: true
-            labelMaximumWidth: Math.max(0, width - Design.compactIconSize - Design.compactItemSpacing)
-            filled: false
-            horizontalPadding: 0
+        Item {
+            Layout.fillHeight: true
+            visible: details.zoned
         }
 
         Rectangle {
-            visible: details.hasStatus && (details.hasTime || details.mediaShown || details.items.workspaces)
-            width: parent.width
-            height: 1
+            visible: !details.zoned && details.hasStatus && (details.hasTop || details.hasTime || details.controller.recording)
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
             color: details.theme.colors.mutedForeground
             opacity: .25
         }
 
         CompactBarItem {
             visible: details.items.network
-            width: parent.width
+            Layout.fillWidth: true
             theme: details.theme
             iconName: details.controller.networkIconName()
             iconSize: Design.compactConnectivityIconSize
@@ -137,7 +159,7 @@ Item {
 
         CompactBarItem {
             visible: details.items.bluetooth && details.controller.system.bluetooth.available
-            width: parent.width
+            Layout.fillWidth: true
             theme: details.theme
             iconName: details.controller.bluetoothIconName()
             iconSize: Design.compactConnectivityIconSize
@@ -151,13 +173,18 @@ Item {
 
         BatteryStatus {
             visible: details.items.battery && details.controller.system.battery.available
-            width: parent.width
+            Layout.fillWidth: true
             theme: details.theme
             controller: details.controller
             showPercentage: true
             leading: true
             filled: false
             horizontalPadding: 0
+        }
+
+        Item {
+            Layout.fillHeight: true
+            visible: !details.zoned
         }
     }
 }

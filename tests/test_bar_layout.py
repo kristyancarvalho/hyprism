@@ -70,7 +70,7 @@ class BarLayoutTests(unittest.TestCase):
         for relative, prefix in (
             ("components/CompactIslandContent.qml", "compact.items."),
             ("components/VerticalIslandContent.qml", "bar.items."),
-            ("components/VerticalIslandDetails.qml", "details.items."),
+            ("components/VerticalIslandDetails.qml", "items."),
             ("panels/MorphOverlay.qml", "window.barItems."),
         ):
             source = self.read(relative)
@@ -116,12 +116,36 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))", controller)
         self.assertIn('"widgets", enabled ? "enable" : "disable", "--all"', controller)
 
+    def test_settings_controls_use_distinct_icons_within_each_card(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        cards = panel.split("SettingCard {")[1:]
+        self.assertEqual(len(cards), 4)
+        for card in cards[1:]:
+            icons = re.findall(r'iconName: "([A-Za-z0-9]+)"', card)
+            with self.subTest(card=card[:80]):
+                self.assertEqual(len(icons), len(set(icons)), icons)
+        for name in ("barItemEntries", "widgetEntries"):
+            block = panel[panel.index(f"readonly property var {name}"):]
+            block = block[:block.index("\n    ]")]
+            icons = re.findall(r'icon: "([A-Za-z0-9]+)"', block)
+            self.assertEqual(len(icons), len(set(icons)), (name, icons))
+
+    def test_full_width_hover_spreads_content_to_both_ends(self):
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn("Layout.fillWidth: window.fill", overlay)
+        self.assertIn("Layout.preferredWidth: window.fill ? 410 : -1", overlay)
+        self.assertIn("anchors.right: parent.right", overlay[overlay.index("id: rightGroup"):overlay.index("id: rightGroup") + 120])
+        self.assertIn("height = fill ? compactHeight : Math.min(compactHeight, detailsHeight())", overlay)
+        details = self.read("components/VerticalIslandDetails.qml")
+        self.assertIn("readonly property bool zoned: controller.barFill", details)
+        self.assertEqual(details.count("Layout.fillHeight: true"), 4)
+
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
             with self.subTest(relative=relative):
                 self.assertIn("controller.mediaPlaying()", self.read(relative))
         self.assertIn("mediaPlayer.isPlaying === true", self.read("ShellController.qml"))
-        self.assertIn("height = Math.min(compactHeight, detailsHeight())", self.read("panels/MorphOverlay.qml"))
+        self.assertIn("Math.min(compactHeight, detailsHeight())", self.read("panels/MorphOverlay.qml"))
 
 if __name__ == "__main__":
     unittest.main()
