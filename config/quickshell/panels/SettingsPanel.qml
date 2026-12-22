@@ -58,7 +58,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barFill.activeFocus || barResetButton.activeFocus || allWidgets.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barFill.activeFocus || allWidgets.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -114,6 +114,15 @@ FocusScope {
                     compact: true
                     onClicked: panel.controller.close()
                 }
+            }
+
+            ShellButton {
+                id: resetButton
+                Layout.fillWidth: true
+                theme: panel.theme
+                text: I18n.tr("settings.reset")
+                iconName: "refresh"
+                onClicked: panel.controller.resetAllSettings()
             }
 
             Text {
@@ -293,15 +302,6 @@ FocusScope {
                 onChanged: value => panel.controller.setNormalLayout(panel.controller.normalLayouts[value])
             }
 
-            ShellButton {
-                id: resetButton
-                Layout.fillWidth: true
-                theme: panel.theme
-                text: I18n.tr("settings.reset")
-                iconName: "refresh"
-                onClicked: panel.controller.resetThemeSettings()
-            }
-
             Text {
                 Layout.fillWidth: true
                 Layout.topMargin: Design.spacingMd
@@ -392,15 +392,6 @@ FocusScope {
                         onClicked: panel.controller.setBarItem(modelData.name, !panel.controller.barItems[modelData.name])
                     }
                 }
-            }
-
-            ShellButton {
-                id: barResetButton
-                Layout.fillWidth: true
-                theme: panel.theme
-                text: I18n.tr("settings.barReset")
-                iconName: "refresh"
-                onClicked: panel.controller.resetBar()
             }
 
             Text {

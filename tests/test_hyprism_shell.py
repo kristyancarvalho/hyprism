@@ -365,6 +365,34 @@ elif name == "satty":
         self.assertEqual(updated["shell"]["blurPreset"], 2)
         self.assertEqual(updated["weather"]["location"], "Preserve Me")
 
+    def test_settings_reset_restores_theme_bar_and_widgets_together(self):
+        self.use_fake_theme_runtime()
+        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        configured = self.read_config()
+        configured["appearance"].update({"mode": "light", "palette": "nord", "whiteTemperature": 2})
+        configured["shell"]["cornerRadiusPreset"] = 3
+        configured["shell"]["bar"] = {"edge": "right", "align": "end", "fill": True, "lengthPreset": 3, "thicknessPreset": 0, "items": {"clock": False, "battery": False}}
+        configured["shell"]["widgets"]["clock"] = False
+        configured["shell"]["widgets"]["system"]["enabled"] = False
+        configured["shell"]["widgets"]["tasks"] = {"enabled": False, "limit": 7}
+        configured["weather"]["location"] = "Preserve Me"
+        runtime_config.write_text(json.dumps(configured), encoding="utf-8")
+        self.config = runtime_config
+        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+
+        result = self.run_cli("settings", "reset")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = self.read_config()
+        defaults = json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))
+        self.assertEqual(updated["shell"]["bar"], defaults["shell"]["bar"])
+        self.assertEqual(updated["appearance"]["mode"], "dark")
+        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 1)
+        for name, widget in updated["shell"]["widgets"].items():
+            self.assertTrue(widget["enabled"], name)
+        self.assertEqual(updated["shell"]["widgets"]["tasks"]["limit"], 7)
+        self.assertEqual(updated["weather"]["location"], "Preserve Me")
+
     def use_fake_hyprctl(self):
         directory = Path(self.temporary.name) / "hyprctl-bin"
         directory.mkdir(exist_ok=True)

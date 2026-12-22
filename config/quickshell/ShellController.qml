@@ -459,13 +459,10 @@ Item {
         barCommand(["item", "set", name, enabled ? "on" : "off"])
     }
 
-    function resetBar() {
+    function resetAllSettings() {
         updateBar(Design.barConfig(null))
-        barCommand(["reset"])
-    }
-
-    function resetThemeSettings() {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "reset"])
+        updateWidgets(widgetNames, true)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "reset"])
     }
 
     function powerSaverCommand(action) {

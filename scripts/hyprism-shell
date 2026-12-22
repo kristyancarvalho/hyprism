@@ -817,6 +817,21 @@ def bar_command(args):
         return apply_bar_command(args)
 
 
+def settings_command(args):
+    with config_lock():
+        config = configuration()
+        shell = config.setdefault("shell", {})
+        shell["bar"] = copy.deepcopy(BAR_DEFAULTS)
+        widgets = shell.setdefault("widgets", {})
+        for name in WIDGETS:
+            if isinstance(widgets.get(name), dict):
+                widgets[name]["enabled"] = True
+            else:
+                widgets[name] = {"enabled": True}
+        print(reset_theme_settings(config))
+    return 0
+
+
 def apply_bar_command(args):
     config = configuration()
     state = bar_state(config)
@@ -1471,6 +1486,10 @@ def parser():
     schedule_commands.add_parser("enable", help="enable and apply the schedule")
     schedule_commands.add_parser("disable", help="disable the schedule")
 
+    settings = commands.add_parser("settings", help="manage the shell settings")
+    settings_commands = settings.add_subparsers(dest="settings_command", required=True)
+    settings_commands.add_parser("reset", help="restore the theme, bar and desktop widget settings to their defaults")
+
     bar = commands.add_parser("bar", help="configure the shell bar")
     bar_commands = bar.add_subparsers(dest="bar_command", required=True)
     bar_commands.add_parser("get", help="print the bar configuration")
@@ -1571,6 +1590,8 @@ def main():
         return language_command(args)
     if args.command == "theme":
         return theme_command(args)
+    if args.command == "settings":
+        return settings_command(args)
     if args.command == "bar":
         return bar_command(args)
     if args.command == "layout":

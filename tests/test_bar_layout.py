@@ -105,9 +105,14 @@ class BarLayoutTests(unittest.TestCase):
             self.assertIn(f'{{ name: "{name}", label: I18n.tr("settings.item', panel)
         for name in ("clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes"):
             self.assertRegex(panel, rf'\{{ name: "{name}", label: I18n\.tr\("(settings\.widget|widgets\.)')
-        for call in ("setBarEdge", "setBarAlign", "setBarFill", "setBarLength", "setBarThickness", "setBarItem", "resetBar", "setWidgetEnabled", "setAllWidgets"):
+        for call in ("setBarEdge", "setBarAlign", "setBarFill", "setBarLength", "setBarThickness", "setBarItem", "setWidgetEnabled", "setAllWidgets"):
             self.assertIn(f"controller.{call}(", panel)
+        self.assertEqual(panel.count("controller.resetAllSettings()"), 1)
+        self.assertNotIn("resetThemeSettings", panel)
+        self.assertNotIn("resetBar", panel)
+        self.assertLess(panel.index("resetAllSettings"), panel.index("settings.sectionTheme"))
         controller = self.read("ShellController.qml")
+        self.assertIn('"settings", "reset"', controller)
         self.assertIn("readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))", controller)
         self.assertIn('"widgets", enabled ? "enable" : "disable", "--all"', controller)
 
