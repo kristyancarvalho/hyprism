@@ -193,7 +193,19 @@ QtObject {
         processes: "󰧑",
         calendar: "󰃭",
         recordRegion: "󰩭",
-        recordMonitor: "󰍹"
+        recordMonitor: "󰍹",
+        dockTop: "󱔓",
+        alignCenter: "󰉠",
+        expandHorizontal: "󰡎",
+        expandVertical: "󰡏",
+        fullscreen: "󰊓",
+        apps: "󰀻",
+        widgets: "󰜬",
+        clockOutline: "󰅐",
+        opacity: "󰗌",
+        blur: "󰂵",
+        roundedCorner: "󰘇",
+        tune: "󰘮"
     })
 
     function icon(name) {

@@ -200,7 +200,9 @@
     "widgetsAll": "All widgets",
     "widgetClock": "Clock",
     "widgetWeather": "Weather",
-    "widgetMedia": "Media"
+    "widgetMedia": "Media",
+    "sectionStyle": "Style",
+    "barShown": "Show in bar"
   },
   "notifications": {
     "notification": "Notification",

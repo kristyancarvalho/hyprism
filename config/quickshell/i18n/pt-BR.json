@@ -200,7 +200,9 @@
     "widgetsAll": "Todos os widgets",
     "widgetClock": "Relógio",
     "widgetWeather": "Clima",
-    "widgetMedia": "Mídia"
+    "widgetMedia": "Mídia",
+    "sectionStyle": "Estilo",
+    "barShown": "Exibir na barra"
   },
   "notifications": {
     "notification": "Notificação",
