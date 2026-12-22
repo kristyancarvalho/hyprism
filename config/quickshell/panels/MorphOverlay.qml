@@ -115,7 +115,7 @@ PanelWindow {
             height = controller.system.bluetooth.available && controller.system.bluetooth.devices.length ? Math.min(460, 76 + Design.listContentHeight(controller.system.bluetooth.devices.length, 58, 6, 58)) : 170
         } else if (mode === "settings") {
             width = Math.min(safeWidth, 560)
-            height = controller.config.appearance.schedule.enabled ? 878 : 802
+            height = Design.morphSurfaceMaxHeight
         } else if (mode === "power") {
             width = Math.min(safeWidth, vertical ? 280 : 640)
             height = vertical ? 470 : 300

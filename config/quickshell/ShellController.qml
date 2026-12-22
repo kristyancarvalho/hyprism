@@ -165,6 +165,26 @@ Item {
         return value && typeof value === "object" ? value : { enabled: false }
     }
 
+    readonly property var widgetNames: Object.keys(widgetDefaults)
+    readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))
+
+    function updateWidgets(names, enabled) {
+        const widgets = Object.assign({}, mergedWidgetConfig(config.shell.widgets))
+        for (let index = 0; index < names.length; index++) widgets[names[index]] = Object.assign({}, widgets[names[index]], { enabled: enabled })
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { widgets: widgets }) })
+    }
+
+    function setWidgetEnabled(name, enabled) {
+        if (widgetNames.indexOf(name) < 0 || widgetEnabled(name) === enabled) return
+        updateWidgets([name], enabled)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", name])
+    }
+
+    function setAllWidgets(enabled) {
+        updateWidgets(widgetNames, enabled)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", "--all"])
+    }
+
     function widgetEnabled(name) {
         const value = widgetConfig(name)
         return value.enabled === undefined ? !!(widgetDefaults[name] && widgetDefaults[name].enabled) : !!value.enabled
@@ -387,6 +407,12 @@ Item {
         run([rootDir + "/scripts/hyprism-shell", "layout", "set", layout])
     }
 
+    function barFromShell(incomingShell) {
+        const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
+        const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
+        return Design.barConfig({ bar: stored })
+    }
+
     function barCommand(parts) {
         Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "bar"].concat(parts))
     }
@@ -405,12 +431,6 @@ Item {
         if (Design.barAlignments.indexOf(align) < 0 || align === bar.align) return
         updateBar({ align: align })
         barCommand(["align", "set", align])
-    }
-
-    function barFromShell(incomingShell) {
-        const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
-        const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
-        return Design.barConfig({ bar: stored })
     }
 
     function setBarFill(enabled) {
@@ -914,6 +934,10 @@ Item {
         return mediaPlayer !== null && Design.safeText(mediaPlayer.trackTitle, "").length > 0
     }
 
+    function mediaPlaying() {
+        return mediaAvailable() && mediaPlayer.isPlaying === true
+    }
+
     function mediaTitle() {
         return mediaAvailable() ? Design.safeText(mediaPlayer.trackTitle, I18n.tr("media.unknownTrack")) : ""
     }
@@ -940,10 +964,6 @@ Item {
     }
 
     function mediaNext() {
-    function mediaPlaying() {
-        return mediaAvailable() && mediaPlayer.isPlaying === true
-    }
-
         if (mediaPlayer && mediaPlayer.canGoNext) mediaPlayer.next()
     }
 

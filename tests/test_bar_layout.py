@@ -99,6 +99,18 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("bar: controller.barFromShell(incoming)", config)
         self.assertIn("Design.barLengths = barLengths", config)
 
+    def test_settings_panel_offers_every_bar_element_and_desktop_widget(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        for name in ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"):
+            self.assertIn(f'{{ name: "{name}", label: I18n.tr("settings.item', panel)
+        for name in ("clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes"):
+            self.assertRegex(panel, rf'\{{ name: "{name}", label: I18n\.tr\("(settings\.widget|widgets\.)')
+        for call in ("setBarEdge", "setBarAlign", "setBarFill", "setBarLength", "setBarThickness", "setBarItem", "resetBar", "setWidgetEnabled", "setAllWidgets"):
+            self.assertIn(f"controller.{call}(", panel)
+        controller = self.read("ShellController.qml")
+        self.assertIn("readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))", controller)
+        self.assertIn('"widgets", enabled ? "enable" : "disable", "--all"', controller)
+
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
             with self.subTest(relative=relative):

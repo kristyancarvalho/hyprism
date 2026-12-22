@@ -10,6 +10,29 @@ FocusScope {
     property string feedback: ""
     readonly property var schedule: controller.config.appearance.schedule || ({})
     readonly property int appearanceIndex: schedule.enabled ? 0 : controller.lightTheme ? 1 : 2
+    readonly property bool vertical: controller.barVertical
+    readonly property var barItemEntries: [
+        { name: "workspaces", label: I18n.tr("settings.itemWorkspaces"), icon: "layout" },
+        { name: "media", label: I18n.tr("settings.itemMedia"), icon: "media" },
+        { name: "clock", label: I18n.tr("settings.itemClock"), icon: "calendar" },
+        { name: "weather", label: I18n.tr("settings.itemWeather"), icon: "weatherClear" },
+        { name: "network", label: I18n.tr("settings.itemNetwork"), icon: "wifiStrong" },
+        { name: "bluetooth", label: I18n.tr("settings.itemBluetooth"), icon: "bluetooth" },
+        { name: "battery", label: I18n.tr("settings.itemBattery"), icon: "battery4" }
+    ]
+    readonly property var widgetEntries: [
+        { name: "clock", label: I18n.tr("settings.widgetClock"), icon: "calendar" },
+        { name: "weather", label: I18n.tr("settings.widgetWeather"), icon: "weatherClear" },
+        { name: "media", label: I18n.tr("settings.widgetMedia"), icon: "media" },
+        { name: "system", label: I18n.tr("widgets.system"), icon: "performance" },
+        { name: "network", label: I18n.tr("widgets.network"), icon: "networkSpeed" },
+        { name: "storage", label: I18n.tr("widgets.storage"), icon: "storage" },
+        { name: "sensors", label: I18n.tr("widgets.sensors"), icon: "temperature" },
+        { name: "uptime", label: I18n.tr("widgets.uptime"), icon: "uptime" },
+        { name: "services", label: I18n.tr("widgets.services"), icon: "services" },
+        { name: "tasks", label: I18n.tr("widgets.tasks"), icon: "tasks" },
+        { name: "processes", label: I18n.tr("widgets.processes"), icon: "processes" }
+    ]
 
     function validTime(value) {
         const match = /^(\d{2}):(\d{2})$/.exec(value)
@@ -35,7 +58,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barFill.activeFocus || barResetButton.activeFocus || allWidgets.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -91,6 +114,15 @@ FocusScope {
                     compact: true
                     onClicked: panel.controller.close()
                 }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: I18n.tr("settings.sectionTheme")
+                color: panel.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.fontSizeMd
+                font.weight: Design.fontWeightSemibold
             }
 
             AppearanceChoice {
@@ -268,6 +300,150 @@ FocusScope {
                 text: I18n.tr("settings.reset")
                 iconName: "refresh"
                 onClicked: panel.controller.resetThemeSettings()
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: Design.spacingMd
+                text: I18n.tr("settings.sectionBar")
+                color: panel.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.fontSizeMd
+                font.weight: Design.fontWeightSemibold
+            }
+
+            AppearanceChoice {
+                id: barEdge
+                Layout.fillWidth: true
+                theme: panel.theme
+                label: I18n.tr("settings.barPosition")
+                iconName: "layout"
+                options: [I18n.tr("settings.edgeTop"), I18n.tr("settings.edgeBottom"), I18n.tr("settings.edgeLeft"), I18n.tr("settings.edgeRight")]
+                value: Math.max(0, Design.barEdges.indexOf(panel.controller.barEdge))
+                onChanged: value => panel.controller.setBarEdge(Design.barEdges[value])
+            }
+
+            AppearanceChoice {
+                id: barAlign
+                Layout.fillWidth: true
+                theme: panel.theme
+                label: I18n.tr("settings.barAlignment")
+                iconName: "layout"
+                options: [I18n.tr("settings.alignStart"), I18n.tr("settings.alignCenter"), I18n.tr("settings.alignEnd")]
+                value: Math.max(0, Design.barAlignments.indexOf(panel.controller.barAlign))
+                onChanged: value => panel.controller.setBarAlign(Design.barAlignments[value])
+            }
+
+            DiscreteLevelPill {
+                id: barWidth
+                Layout.fillWidth: true
+                enabled: panel.vertical || !panel.controller.barFill
+                opacity: enabled ? 1 : .45
+                theme: panel.theme
+                label: I18n.tr("settings.barWidth")
+                iconName: "layout"
+                options: panel.vertical ? [I18n.tr("settings.thicknessSlim"), I18n.tr("settings.thicknessDefault"), I18n.tr("settings.thicknessTall"), I18n.tr("settings.thicknessTallest")] : [I18n.tr("settings.lengthShort"), I18n.tr("settings.lengthDefault"), I18n.tr("settings.lengthLong"), I18n.tr("settings.lengthLongest")]
+                value: panel.vertical ? panel.controller.bar.thicknessPreset : panel.controller.bar.lengthPreset
+                onChanged: value => panel.vertical ? panel.controller.setBarThickness(value) : panel.controller.setBarLength(value)
+            }
+
+            DiscreteLevelPill {
+                id: barHeight
+                Layout.fillWidth: true
+                enabled: !panel.vertical || !panel.controller.barFill
+                opacity: enabled ? 1 : .45
+                theme: panel.theme
+                label: I18n.tr("settings.barHeight")
+                iconName: "layout"
+                options: panel.vertical ? [I18n.tr("settings.lengthShort"), I18n.tr("settings.lengthDefault"), I18n.tr("settings.lengthLong"), I18n.tr("settings.lengthLongest")] : [I18n.tr("settings.thicknessSlim"), I18n.tr("settings.thicknessDefault"), I18n.tr("settings.thicknessTall"), I18n.tr("settings.thicknessTallest")]
+                value: panel.vertical ? panel.controller.bar.lengthPreset : panel.controller.bar.thicknessPreset
+                onChanged: value => panel.vertical ? panel.controller.setBarLength(value) : panel.controller.setBarThickness(value)
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: Design.spacingSm
+                rowSpacing: Design.spacingSm
+
+                ActionButton {
+                    id: barFill
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 56
+                    theme: panel.theme
+                    label: I18n.tr("settings.barFill")
+                    iconName: "layout"
+                    active: panel.controller.barFill
+                    onClicked: panel.controller.setBarFill(!panel.controller.barFill)
+                }
+
+                Repeater {
+                    model: panel.barItemEntries
+
+                    ActionButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 56
+                        theme: panel.theme
+                        label: modelData.label
+                        iconName: modelData.icon
+                        active: panel.controller.barItems[modelData.name]
+                        available: modelData.name !== "battery" || panel.controller.system.battery.available
+                        onClicked: panel.controller.setBarItem(modelData.name, !panel.controller.barItems[modelData.name])
+                    }
+                }
+            }
+
+            ShellButton {
+                id: barResetButton
+                Layout.fillWidth: true
+                theme: panel.theme
+                text: I18n.tr("settings.barReset")
+                iconName: "refresh"
+                onClicked: panel.controller.resetBar()
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: Design.spacingMd
+                text: I18n.tr("settings.sectionWidgets")
+                color: panel.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.fontSizeMd
+                font.weight: Design.fontWeightSemibold
+            }
+
+            ActionButton {
+                id: allWidgets
+                Layout.fillWidth: true
+                Layout.preferredHeight: 56
+                theme: panel.theme
+                label: I18n.tr("settings.widgetsAll")
+                iconName: "layout"
+                active: panel.controller.allWidgetsEnabled
+                onClicked: panel.controller.setAllWidgets(!panel.controller.allWidgetsEnabled)
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: Design.spacingSm
+                rowSpacing: Design.spacingSm
+
+                Repeater {
+                    model: panel.widgetEntries
+
+                    ActionButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 56
+                        theme: panel.theme
+                        label: modelData.label
+                        iconName: modelData.icon
+                        active: panel.controller.widgetEnabled(modelData.name)
+                        onClicked: panel.controller.setWidgetEnabled(modelData.name, !panel.controller.widgetEnabled(modelData.name))
+                    }
+                }
             }
         }
     }
