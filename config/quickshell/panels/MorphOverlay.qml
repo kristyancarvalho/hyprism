@@ -20,27 +20,51 @@ PanelWindow {
     readonly property bool fullscreenActive: HyprlandService.monitorHasFullscreen(shellScreen)
     readonly property int availableWidth: shellScreen ? shellScreen.width : 1024
     readonly property int availableHeight: shellScreen ? shellScreen.height : 768
-    readonly property int safeWidth: Math.max(320, availableWidth - 32)
-    readonly property int safeHeight: Math.max(Design.compactBarHeight, availableHeight - Design.compactTopMargin(controller.config.shell) - 16)
-    readonly property int compactWidth: Design.compactWidth(controller.config.shell, availableWidth)
+    readonly property string edge: controller.barEdge
+    readonly property string align: controller.barAlign
+    readonly property bool fill: controller.barFill
+    readonly property bool vertical: controller.barVertical
+    readonly property int edgeMargin: Design.barMargin(controller.config.shell)
+    readonly property int alongMargin: fill ? 0 : edgeMargin
+    readonly property int barThickness: Design.barThickness(controller.config.shell)
+    readonly property int barLength: Design.barLength(controller.config.shell, vertical ? availableHeight : availableWidth)
+    readonly property int safeWidth: vertical ? Math.max(320, availableWidth - edgeMargin - 16) : Math.max(320, availableWidth - 32)
+    readonly property int safeHeight: vertical ? Math.max(120, availableHeight - 32) : Math.max(barThickness, availableHeight - edgeMargin - 16)
+    readonly property int minimumWidth: vertical ? barThickness : 320
+    readonly property int minimumHeight: vertical ? 120 : barThickness
+    readonly property int compactWidth: vertical ? barThickness : barLength
+    readonly property int compactHeight: vertical ? barLength : barThickness
+    readonly property real compactRadius: Design.barRadius(controller.config.shell)
+    readonly property bool anchorTop: edge === "top" || vertical && (fill || align === "start")
+    readonly property bool anchorBottom: edge === "bottom" || vertical && (fill || align === "end")
+    readonly property bool anchorLeft: edge === "left" || !vertical && (fill || align === "start")
+    readonly property bool anchorRight: edge === "right" || !vertical && (fill || align === "end")
+    readonly property bool glassTop: edge === "top" || vertical && align === "start"
+    readonly property bool glassBottom: edge === "bottom" || vertical && align === "end"
+    readonly property bool glassLeft: edge === "left" || !vertical && align === "start"
+    readonly property bool glassRight: edge === "right" || !vertical && align === "end"
     readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
     readonly property int morphWidthRounded: Math.round(morphWidth)
     readonly property int morphHeightRounded: Math.round(morphHeight)
-    readonly property int shadowTopInset: Math.min(Design.surfaceShadowExtent, Design.compactTopMargin(controller.config.shell))
+    readonly property int shadowInset: Math.min(Design.surfaceShadowExtent, edgeMargin)
+    readonly property int alongInset: Math.min(Design.surfaceShadowExtent, alongMargin)
     readonly property var desiredGeometry: geometryForMode(localMode)
-    property var morphFrom: ({ width: compactWidth, height: Design.compactHeight(controller.config.shell), radius: Design.radiusIslandCompact })
-    property var morphTarget: ({ width: compactWidth, height: Design.compactHeight(controller.config.shell), radius: Design.radiusIslandCompact })
+    property var morphFrom: ({ width: compactWidth, height: compactHeight, radius: compactRadius })
+    property var morphTarget: ({ width: compactWidth, height: compactHeight, radius: compactRadius })
     property real morphProgress: 1
     property bool acceptsFocusDismissal: false
-    readonly property real morphWidth: Design.clamp(morphFrom.width + (morphTarget.width - morphFrom.width) * morphProgress, 320, implicitWidth)
-    readonly property real morphHeight: Design.clamp(morphFrom.height + (morphTarget.height - morphFrom.height) * morphProgress, Design.compactHeight(controller.config.shell), implicitHeight)
+    readonly property real morphWidth: Design.clamp(morphFrom.width + (morphTarget.width - morphFrom.width) * morphProgress, minimumWidth, implicitWidth)
+    readonly property real morphHeight: Design.clamp(morphFrom.height + (morphTarget.height - morphFrom.height) * morphProgress, minimumHeight, implicitHeight)
+    readonly property alias surfaceItem: morphSurface
     readonly property real morphRadius: morphFrom.radius + (morphTarget.radius - morphFrom.radius) * morphProgress
 
     function geometryForMode(mode) {
         let width = compactWidth
-        let height = Design.compactHeight(controller.config.shell)
-        if (mode === "hover") {
-            width = Math.min(safeWidth, 860)
+        let height = compactHeight
+        if (mode === "compact") {
+            return { width: compactWidth, height: compactHeight, radius: compactRadius }
+        } else if (mode === "hover") {
+            width = fill ? compactWidth : Math.min(safeWidth, 860)
             height = controller.mediaAvailable() ? 88 : 64
         } else if (mode === "launcher") {
             width = Math.min(safeWidth, 720)
@@ -81,9 +105,9 @@ PanelWindow {
             height = 184
         }
         return {
-            width: Math.round(Design.clamp(width, 320, Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
-            height: Math.round(Design.clamp(height, Design.compactBarHeight, Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
-            radius: mode === "compact" ? Design.radiusIslandCompact : Design.radiusIslandExpanded
+            width: Math.round(Design.clamp(width, minimumWidth, Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
+            height: Math.round(Design.clamp(height, minimumHeight, Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
+            radius: Design.radiusIslandExpanded
         }
     }
 
@@ -112,10 +136,16 @@ PanelWindow {
 
     screen: shellScreen
     visible: shellScreen !== null && controller.barVisible && (!fullscreenActive || interactive)
-    anchors.top: true
-    margins.top: Design.compactTopMargin(controller.config.shell) - shadowTopInset
-    implicitWidth: Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
-    implicitHeight: Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
+    anchors.top: anchorTop
+    anchors.bottom: anchorBottom
+    anchors.left: anchorLeft
+    anchors.right: anchorRight
+    margins.top: anchorTop ? (edge === "top" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.bottom: anchorBottom ? (edge === "bottom" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.left: anchorLeft ? (edge === "left" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.right: anchorRight ? (edge === "right" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    implicitWidth: fill && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
+    implicitHeight: fill && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
@@ -137,9 +167,8 @@ PanelWindow {
 
     Glass {
         id: morphSurface
-        anchors.top: parent.top
-        anchors.topMargin: window.shadowTopInset
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: window.glassLeft ? (window.edge === "left" ? window.shadowInset : window.alongInset) : window.glassRight ? parent.width - width - (window.edge === "right" ? window.shadowInset : window.alongInset) : Math.round((parent.width - width) / 2)
+        y: window.glassTop ? (window.edge === "top" ? window.shadowInset : window.alongInset) : window.glassBottom ? parent.height - height - (window.edge === "bottom" ? window.shadowInset : window.alongInset) : Math.round((parent.height - height) / 2)
         width: Math.round(window.morphWidth)
         height: Math.round(window.morphHeight)
         radius: window.morphRadius

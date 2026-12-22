@@ -343,10 +343,6 @@ QtObject {
         return radiusDefault
     }
 
-    function compactReservedHeight(shellConfig) {
-        return compactTopMargin(shellConfig) + compactHeight(shellConfig) + compactGap(shellConfig)
-    }
-
     function compactWidth(shellConfig, availableWidth) {
         const maximum = Math.max(320, safeNumber(availableWidth, compactWidthMax) - 32)
         const requested = safeNumber(shellConfig ? shellConfig.islandWidth : compactWidthMin, compactWidthMin)

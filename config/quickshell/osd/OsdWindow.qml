@@ -12,7 +12,7 @@ PanelWindow {
     screen: shellScreen
     visible: shellScreen !== null && !controller.floatingSurfacesSuppressed && controller.osdKind.length > 0
     anchors { top: true }
-    margins.top: Design.compactReservedHeight(controller.config.shell) + 8
+    margins.top: Design.barInsets(controller.config.shell).top + 8
     implicitWidth: 320
     implicitHeight: 58
     color: "transparent"

@@ -10,14 +10,29 @@ PanelWindow {
     required property var controller
     readonly property bool fullscreenActive: HyprlandService.monitorHasFullscreen(shellScreen)
     readonly property string localMode: controller.targetScreenName === shellScreen.name ? controller.mode : "compact"
-    readonly property int shadowTopInset: Math.min(Design.surfaceShadowExtent, Design.compactTopMargin(controller.config.shell))
-    property real shadowOpacity: controller.barVisible && !fullscreenActive && localMode === "compact" ? 1 : 0
+    readonly property string edge: controller.barEdge
+    readonly property string align: controller.barAlign
+    readonly property bool vertical: controller.barVertical
+    readonly property int thickness: Design.barThickness(controller.config.shell)
+    readonly property int edgeMargin: Design.barMargin(controller.config.shell)
+    readonly property int shadowInset: Math.min(Design.surfaceShadowExtent, edgeMargin)
+    readonly property int screenLength: vertical ? shellScreen.height : shellScreen.width
+    readonly property int barLength: Design.barLength(controller.config.shell, screenLength)
+    readonly property real alongPosition: align === "start" ? edgeMargin : align === "end" ? screenLength - barLength - edgeMargin : (screenLength - barLength) / 2
+    property real shadowOpacity: controller.barVisible && !fullscreenActive && !controller.barFill && localMode === "compact" ? 1 : 0
 
     screen: shellScreen
     visible: shellScreen !== null
-    anchors { top: true; left: true; right: true }
-    margins.top: Design.compactTopMargin(controller.config.shell) - shadowTopInset
-    implicitHeight: Design.compactHeight(controller.config.shell) + Design.surfaceShadowExtent * 2
+    anchors.top: vertical || edge === "top"
+    anchors.bottom: vertical || edge === "bottom"
+    anchors.left: !vertical || edge === "left"
+    anchors.right: !vertical || edge === "right"
+    margins.top: edge === "top" ? edgeMargin - shadowInset : 0
+    margins.bottom: edge === "bottom" ? edgeMargin - shadowInset : 0
+    margins.left: edge === "left" ? edgeMargin - shadowInset : 0
+    margins.right: edge === "right" ? edgeMargin - shadowInset : 0
+    implicitWidth: thickness + Design.surfaceShadowExtent * 2
+    implicitHeight: thickness + Design.surfaceShadowExtent * 2
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
@@ -31,10 +46,10 @@ PanelWindow {
     }
 
     SurfaceShadow {
-        x: (parent.width - width) / 2
-        y: shadowWindow.shadowTopInset
-        width: Design.compactWidth(shadowWindow.controller.config.shell, shadowWindow.shellScreen.width)
-        height: Design.compactHeight(shadowWindow.controller.config.shell)
+        x: shadowWindow.vertical ? (shadowWindow.edge === "left" ? shadowWindow.shadowInset : shadowWindow.width - shadowWindow.shadowInset - width) : shadowWindow.alongPosition
+        y: shadowWindow.vertical ? shadowWindow.alongPosition : (shadowWindow.edge === "top" ? shadowWindow.shadowInset : shadowWindow.height - shadowWindow.shadowInset - height)
+        width: shadowWindow.vertical ? shadowWindow.thickness : shadowWindow.barLength
+        height: shadowWindow.vertical ? shadowWindow.barLength : shadowWindow.thickness
         opacity: shadowWindow.shadowOpacity
     }
 }
