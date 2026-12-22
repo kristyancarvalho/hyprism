@@ -41,6 +41,25 @@ class BarLayoutTests(unittest.TestCase):
         self.assertRegex(design, r"function barRadius\(shellConfig\) \{\s*return barConfig\(shellConfig\)\.fill \? 0 :")
         self.assertRegex(design, r"function barMargin\(shellConfig\) \{\s*return barConfig\(shellConfig\)\.fill \? 0 :")
 
+    def test_vertical_bar_uses_an_icon_column_that_expands_with_labels_on_hover(self):
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn("window.vertical ? verticalExpanded : expanded", overlay)
+        self.assertIn("window.vertical ? verticalCompact : compactContent", overlay)
+        self.assertIn("width = Design.barExpandedThickness", overlay)
+        content = self.read("components/VerticalIslandContent.qml")
+        self.assertIn("iconOnly: !bar.expanded", content)
+        for label in ("networkLabel()", "bluetoothExpandedText()", "showPercentage: bar.expanded"):
+            self.assertIn(label, content)
+
+    def test_menus_have_transposed_variants_for_side_bars(self):
+        overlay = self.read("panels/MorphOverlay.qml")
+        for panel in ("PowerMenu", "WindowSwitcher", "RecordingSelector"):
+            self.assertIn(f"{panel} {{ controller: window.controller; theme: window.theme; vertical: window.vertical }}", overlay)
+            self.assertIn("property bool vertical: false", self.read(f"panels/{panel}.qml"))
+        self.assertIn("orientation: panel.vertical ? ListView.Vertical : ListView.Horizontal", self.read("panels/WindowSwitcher.qml"))
+        self.assertIn("columns: panel.vertical ? 1 : 2", self.read("panels/RecordingSelector.qml"))
+        self.assertIn("readonly property int columns: vertical ? 1 : 3", self.read("panels/PowerMenu.qml"))
+
     def test_lock_screen_keeps_its_own_island_geometry(self):
         lock = self.read("lockscreen/LockPanel.qml")
         self.assertNotIn("barInsets", lock)

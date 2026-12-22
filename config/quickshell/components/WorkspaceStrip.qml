@@ -1,11 +1,13 @@
 import QtQuick
 import ".."
 
-Row {
+Grid {
     id: strip
     required property var shellScreen
     required property var theme
+    property bool vertical: false
     property int workspaceCount: 10
+    columns: vertical ? 1 : workspaceCount
     readonly property var shellMonitor: HyprlandService.monitorFor(shellScreen)
     readonly property var activeWorkspace: shellMonitor ? shellMonitor.activeWorkspace : null
     spacing: Design.workspaceCellSpacing

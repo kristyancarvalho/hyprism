@@ -6,6 +6,8 @@ Item {
     id: panel
     required property var controller
     required property var theme
+    property bool vertical: false
+    readonly property int columns: vertical ? 1 : 3
     property string confirming: ""
     property int selectedIndex: 0
     readonly property var entries: [
@@ -45,19 +47,19 @@ Item {
             event.accepted = true
         } else if (event.key === Qt.Key_Left) {
             navigation.useKeyboard()
-            selectedIndex = navigation.grid(selectedIndex, -1, 0, 3, entries.length)
+            selectedIndex = navigation.grid(selectedIndex, -1, 0, columns, entries.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Right) {
             navigation.useKeyboard()
-            selectedIndex = navigation.grid(selectedIndex, 1, 0, 3, entries.length)
+            selectedIndex = navigation.grid(selectedIndex, 1, 0, columns, entries.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Up) {
             navigation.useKeyboard()
-            selectedIndex = navigation.grid(selectedIndex, 0, -1, 3, entries.length)
+            selectedIndex = navigation.grid(selectedIndex, 0, -1, columns, entries.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Down) {
             navigation.useKeyboard()
-            selectedIndex = navigation.grid(selectedIndex, 0, 1, 3, entries.length)
+            selectedIndex = navigation.grid(selectedIndex, 0, 1, columns, entries.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             action(entries[selectedIndex])
@@ -82,8 +84,8 @@ Item {
 
         Item {
             id: optionsLayer
-            width: 526
-            height: 144
+            width: panel.vertical ? 224 : 526
+            height: panel.vertical ? entries.length * 68 + (entries.length - 1) * 8 : 144
 
             SelectionHighlight {
                 id: selection
@@ -95,7 +97,7 @@ Item {
 
             Grid {
                 anchors.fill: parent
-                columns: 3
+                columns: panel.columns
                 spacing: 8
                 z: 2
 
@@ -108,6 +110,7 @@ Item {
                         required property var modelData
                         required property int index
                         z: 2
+                        width: panel.vertical ? optionsLayer.width : implicitWidth
                         theme: panel.theme
                         label: modelData.label
                         iconName: modelData.icon

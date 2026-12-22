@@ -7,6 +7,7 @@ FocusScope {
     id: panel
     required property var controller
     required property var theme
+    property bool vertical: false
     property int selectedIndex: 0
 
     function choose() {
@@ -41,10 +42,10 @@ FocusScope {
         if (event.key === Qt.Key_Escape) {
             controller.close()
             event.accepted = true
-        } else if (event.key === Qt.Key_Left) {
+        } else if (event.key === (vertical ? Qt.Key_Up : Qt.Key_Left)) {
             select(selectedIndex - 1)
             event.accepted = true
-        } else if (event.key === Qt.Key_Right) {
+        } else if (event.key === (vertical ? Qt.Key_Down : Qt.Key_Right)) {
             select(selectedIndex + 1)
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
@@ -90,9 +91,11 @@ FocusScope {
                 active: navigation.keyboardNavigation
             }
 
-            RowLayout {
+            GridLayout {
                 anchors.fill: parent
-                spacing: Design.spacingSm
+                columns: panel.vertical ? 1 : 2
+                rowSpacing: Design.spacingSm
+                columnSpacing: Design.spacingSm
                 z: 2
 
                 ActionButton {
@@ -105,7 +108,8 @@ FocusScope {
                     iconName: "recordRegion"
                     managedSurface: true
                     suppressHover: navigation.keyboardNavigation
-                    KeyNavigation.right: monitorButton
+                    KeyNavigation.right: panel.vertical ? null : monitorButton
+                    KeyNavigation.down: panel.vertical ? monitorButton : null
                     onHoveredChanged: if (hovered) panel.pointerSelect(0)
                     onActiveFocusChanged: if (activeFocus) panel.selectedIndex = 0
                     onClicked: {
@@ -131,7 +135,8 @@ FocusScope {
                     iconName: "recordMonitor"
                     managedSurface: true
                     suppressHover: navigation.keyboardNavigation
-                    KeyNavigation.left: regionButton
+                    KeyNavigation.left: panel.vertical ? null : regionButton
+                    KeyNavigation.up: panel.vertical ? regionButton : null
                     onHoveredChanged: if (hovered) panel.pointerSelect(1)
                     onActiveFocusChanged: if (activeFocus) panel.selectedIndex = 1
                     onClicked: {

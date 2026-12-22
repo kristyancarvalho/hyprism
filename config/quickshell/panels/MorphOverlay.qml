@@ -63,21 +63,24 @@ PanelWindow {
         let height = compactHeight
         if (mode === "compact") {
             return { width: compactWidth, height: compactHeight, radius: compactRadius }
+        } else if (mode === "hover" && vertical) {
+            width = Design.barExpandedThickness
+            height = fill ? compactHeight : Math.max(compactHeight, 460)
         } else if (mode === "hover") {
             width = fill ? compactWidth : Math.min(safeWidth, 860)
             height = controller.mediaAvailable() ? 88 : 64
         } else if (mode === "launcher") {
-            width = Math.min(safeWidth, 720)
+            width = Math.min(safeWidth, vertical ? 440 : 720)
             height = Design.launcherHeight(controller.launcherResultCount)
         } else if (mode === "wallpaper") {
-            width = Math.min(safeWidth, 880)
+            width = Math.min(safeWidth, vertical ? 520 : 880)
             const columns = width >= 796 ? 4 : width >= 536 ? 3 : 2
             const rows = Math.max(1, Math.ceil(controller.wallpaperResultCount / columns))
             const cellHeight = Math.max(112, Math.min(142, (width - Design.spacingLg * 2) / columns * .66))
-            height = Math.min(560, 132 + rows * cellHeight)
+            height = Math.min(vertical ? 700 : 560, 132 + rows * cellHeight)
         } else if (mode === "clipboard") {
-            width = Math.min(safeWidth, 700)
-            height = Math.min(500, 120 + Math.max(58, controller.clipboardResultHeight))
+            width = Math.min(safeWidth, vertical ? 460 : 700)
+            height = Math.min(vertical ? 640 : 500, 120 + Math.max(58, controller.clipboardResultHeight))
         } else if (mode === "control") {
             width = Math.min(safeWidth, 600)
             height = 700
@@ -91,22 +94,23 @@ PanelWindow {
             width = Math.min(safeWidth, 560)
             height = controller.config.appearance.schedule.enabled ? 878 : 802
         } else if (mode === "power") {
-            width = Math.min(safeWidth, 640)
-            height = 300
+            width = Math.min(safeWidth, vertical ? 280 : 640)
+            height = vertical ? 470 : 300
         } else if (mode === "emoji") {
-            width = Math.min(safeWidth, Design.emojiPickerWidth)
+            width = Math.min(safeWidth, vertical ? 400 : Design.emojiPickerWidth)
             const columns = Design.gridColumnCount(width - 2 * Design.spacingLg, Design.emojiCellSize)
-            height = Math.min(360, 90 + Design.gridContentHeight(controller.emojiResultCount, columns, Design.emojiCellSize, Design.emojiCellSize))
+            height = Math.min(vertical ? 560 : 360, 90 + Design.gridContentHeight(controller.emojiResultCount, columns, Design.emojiCellSize, Design.emojiCellSize))
         } else if (mode === "switcher") {
-            width = Math.min(safeWidth, 920)
-            height = 220
+            width = Math.min(safeWidth, vertical ? 340 : 920)
+            height = vertical ? 88 + Math.min(6, Math.max(1, controller.switcherWindows.count)) * 74 : 220
         } else if (mode === "recordingSelector") {
-            width = Math.min(safeWidth, 480)
-            height = 184
+            width = Math.min(safeWidth, vertical ? 260 : 480)
+            height = vertical ? 300 : 184
         }
+        const stretched = mode === "hover" && fill
         return {
-            width: Math.round(Design.clamp(width, minimumWidth, Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
-            height: Math.round(Design.clamp(height, minimumHeight, Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
+            width: Math.round(Design.clamp(width, minimumWidth, stretched && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
+            height: Math.round(Design.clamp(height, minimumHeight, stretched && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
             radius: Design.radiusIslandExpanded
         }
     }
@@ -201,7 +205,7 @@ PanelWindow {
             id: content
             anchors.fill: parent
             opacity: 1
-            sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "settings" ? settingsPanel : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? expanded : compactContent
+            sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "settings" ? settingsPanel : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? (window.vertical ? verticalExpanded : expanded) : (window.vertical ? verticalCompact : compactContent)
             onLoaded: focusTimer.restart()
         }
     }
@@ -289,6 +293,30 @@ PanelWindow {
             controller: window.controller
             theme: window.theme
             notifications: window.notifications
+        }
+    }
+
+    Component {
+        id: verticalCompact
+
+        VerticalIslandContent {
+            shellScreen: window.shellScreen
+            controller: window.controller
+            theme: window.theme
+            notifications: window.notifications
+            expanded: false
+        }
+    }
+
+    Component {
+        id: verticalExpanded
+
+        VerticalIslandContent {
+            shellScreen: window.shellScreen
+            controller: window.controller
+            theme: window.theme
+            notifications: window.notifications
+            expanded: true
         }
     }
 
@@ -465,8 +493,8 @@ PanelWindow {
     Component { id: network; NetworkPanel { controller: window.controller; theme: window.theme } }
     Component { id: bluetooth; BluetoothPanel { controller: window.controller; theme: window.theme } }
     Component { id: settingsPanel; SettingsPanel { controller: window.controller; theme: window.theme } }
-    Component { id: power; PowerMenu { controller: window.controller; theme: window.theme } }
+    Component { id: power; PowerMenu { controller: window.controller; theme: window.theme; vertical: window.vertical } }
     Component { id: emoji; EmojiPicker { controller: window.controller; theme: window.theme } }
-    Component { id: switcher; WindowSwitcher { controller: window.controller; theme: window.theme } }
-    Component { id: recordingSelector; RecordingSelector { controller: window.controller; theme: window.theme } }
+    Component { id: switcher; WindowSwitcher { controller: window.controller; theme: window.theme; vertical: window.vertical } }
+    Component { id: recordingSelector; RecordingSelector { controller: window.controller; theme: window.theme; vertical: window.vertical } }
 }
