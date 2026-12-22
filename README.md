@@ -34,6 +34,7 @@ It is opinionated: it manages a complete session rather than acting as a compone
 
 - Bento-style widgets for clock, weather, performance, network, storage, system information, sensors, services, tasks, processes, and media.
 - Persistent per-widget controls through `hyprism-shell` and `user.json`.
+- A configurable bar: top, bottom, left or right edge with start, center or end alignment, full width mode, size presets, and a choice of shown elements, plus a Settings panel for theme, bar and widget options.
 - Hyprland configuration in Lua for monitors, workspaces, layouts, rules, gestures, keybindings, animations, and autostart.
 
 ### Theming

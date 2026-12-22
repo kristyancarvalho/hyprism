@@ -78,9 +78,9 @@ Dark and light comparisons of the same interface with wallpaper-derived colors.
 
 ![Dark and light Wallpaper Picker](../assets/screenshots/wallpaper-picker.webp)
 
-## Dark and light theme scheduling and temperature options
+## Settings: dark and light theme scheduling and temperature options
 
-![Dark and light theme scheduling and temperature options](../assets/screenshots/theme-options.webp)
+![Settings with dark and light theme scheduling and temperature options](../assets/screenshots/theme-options.webp)
 
 ## Feature tour
 

@@ -29,6 +29,9 @@ icon: terminal
 | `theme sync` | Apply the saved compositor appearance to the running Hyprland |
 | `theme reset` | Restore every theme setting to its default |
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
+| `bar get\|reset` | Print or restore the bar configuration |
+| `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
+| `bar item list\|set NAME on\|off` | Show or hide a bar element |
 | `layout get\|set\|toggle` | Workspace layout, `dwindle` or `scrolling` |
 | `keyboard setup\|devices\|get\|set` | Keyboard layout overrides |
 | `services list\|add\|remove` | Units watched by the Services widget |
@@ -125,7 +128,7 @@ Desktop widget names are `clock`, `weather`, `media`, `system`, `network`, `stor
 
 Temperature levels range from neutral (`0`) to amber (`3`) and affect only light mode. The theme schedule treats the first boundary as the start of the light interval and the second as the start of the dark interval. Intervals may cross midnight. Scheduling is opt-in, is reconciled when Quickshell starts, and waits efficiently until the next boundary. A manual Hub toggle, `theme set`, or `theme toggle` disables scheduling and returns appearance control to manual mode.
 
-`layout` selects the tiling layout of normal workspaces and is shared by `Super+Shift+Space` and the Layout selector in Theme Settings. The choice is stored as `hyprland.layout` in `user.json`, applied to the running Hyprland session immediately, and restored on configuration reloads and new sessions. The `special:magic` workspace always uses scrolling regardless of this setting. A real layout change shows a brief on-screen indicator unless the Hub is open. In the scrolling layout, each column takes 95% of the usable workspace width so the neighboring column stays partly visible; a lone window still fills the workspace.
+`layout` selects the tiling layout of normal workspaces and is shared by `Super+Shift+Space` and the Layout selector in Settings. The choice is stored as `hyprland.layout` in `user.json`, applied to the running Hyprland session immediately, and restored on configuration reloads and new sessions. The `special:magic` workspace always uses scrolling regardless of this setting. A real layout change shows a brief on-screen indicator unless the Hub is open. In the scrolling layout, each column takes 95% of the usable workspace width so the neighboring column stays partly visible; a lone window still fills the workspace.
 
 `theme palette` selects `wallpaper` (Matugen, the default) or one of the presets `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, and `monochrome`. The light or dark variant follows the appearance mode, and presets ignore wallpaper changes.
 
@@ -139,6 +142,7 @@ hyprism-shell open wallpapers
 hyprism-shell open network
 hyprism-shell open bluetooth
 hyprism-shell open power
+hyprism-shell open settings
 hyprism-shell open emoji
 hyprism-shell open recording
 

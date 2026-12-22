@@ -117,7 +117,7 @@ The QML shell keeps its data providers small and delegates system access to help
 | `lockscreen.qml` | Separate entry point for the lock screen process |
 | `ShellController.qml` | Shared state and actions used by panels and widgets |
 | `Design.qml`, `Theme.qml`, `I18n.qml`, `HyprlandService.qml` | Design tokens, palette, translations, and Hyprland state |
-| `panels/` | Island, Hub, launcher, clipboard, emoji picker, network, Bluetooth, power, recording, wallpaper, theme settings, window switcher, notifications |
+| `panels/` | Island, Hub, launcher, clipboard, emoji picker, network, Bluetooth, power, recording, wallpaper, settings, window switcher, notifications |
 | `widgets/` | Desktop widget board and its layout |
 | `components/` | Reusable controls and cards, including `MediaStrip.qml`, `ShellButton.qml`, and `SurfaceShadow.qml` |
 | `services/` | Data providers listed in [Shell services](#shell-services) |

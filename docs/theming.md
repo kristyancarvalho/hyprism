@@ -26,7 +26,7 @@ flowchart LR
 
 Changing wallpaper preserves the selected appearance. Changing appearance preserves the wallpaper. Dark mode is the default, automatic scheduling is opt-in, and light mode offers four temperature steps from neutral to amber.
 
-Theme Settings → Theme chooses where the palette comes from. **Wallpaper** is the default and derives colors from the current wallpaper with Matugen. A preset fixes the palette instead, so changing wallpaper only changes the image. Presets follow the Auto, Light, and Dark appearance setting:
+Settings → Theme chooses where the palette comes from. **Wallpaper** is the default and derives colors from the current wallpaper with Matugen. A preset fixes the palette instead, so changing wallpaper only changes the image. Presets follow the Auto, Light, and Dark appearance setting:
 
 | Theme | Dark | Light |
 | --- | --- | --- |
