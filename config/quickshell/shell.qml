@@ -284,6 +284,7 @@ ShellRoot {
         const incomingOpacity = Number(incomingShell.surfaceOpacity)
         const incomingRadius = incomingShell.cornerRadiusPreset
         const incomingBlur = incomingShell.blurPreset
+        const incomingBar = incomingShell.bar && typeof incomingShell.bar === "object" ? incomingShell.bar : Object.assign({}, Design.barFromLegacy(incomingShell))
         shellController.config = {
             paths: parsed.paths || {},
             appearance: {
@@ -303,6 +304,7 @@ ShellRoot {
                 surfaceOpacity: Number.isFinite(incomingOpacity) && incomingOpacity >= .5 && incomingOpacity <= 1 ? incomingOpacity : defaultShell.surfaceOpacity,
                 cornerRadiusPreset: Number.isInteger(incomingRadius) && incomingRadius >= 0 && incomingRadius <= 3 ? incomingRadius : defaultShell.cornerRadiusPreset,
                 blurPreset: Number.isInteger(incomingBlur) && incomingBlur >= 0 && incomingBlur <= 3 ? incomingBlur : defaultShell.blurPreset,
+                bar: Design.barConfig({ bar: incomingBar }),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
                 widgets: shellController.mergedWidgetConfig(incomingShell.widgets || {})
             })
@@ -317,8 +319,14 @@ ShellRoot {
     function applyPresets(raw: string): void {
         const parsed = JSON.parse(raw)
         if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.surfaceOpacity.length !== 4 || parsed.cornerRadius.length !== 4 || parsed.blur.length !== 4) throw new Error("invalid theme presets")
+        const barLengths = Array.isArray(parsed.barLength) ? parsed.barLength.map(preset => Number(preset.length)) : []
+        const barThicknesses = Array.isArray(parsed.barThickness) ? parsed.barThickness.map(preset => Number(preset.thickness)) : []
+        const validBarSizes = values => values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value > 0)
+        if (!validBarSizes(barLengths) || !validBarSizes(barThicknesses)) throw new Error("invalid bar presets")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
+        Design.barLengths = barLengths
+        Design.barThicknesses = barThicknesses
         presetError = ""
     }
     function applyTheme(raw: string): void {
@@ -444,6 +452,7 @@ ShellRoot {
                 surfaceOpacity: shellController.config.shell.surfaceOpacity,
                 cornerRadiusPreset: shellController.cornerRadiusPreset,
                 blurPreset: shellController.blurPreset,
+                bar: shellController.bar,
                 normalLayout: shellController.normalLayout,
                 barVisible: shellController.barVisible,
                 appearanceSchedule: shellController.config.appearance.schedule,

@@ -32,5 +32,17 @@
     { "enabled": true, "size": 3, "passes": 1 },
     { "enabled": true, "size": 5, "passes": 2 },
     { "enabled": true, "size": 8, "passes": 3 }
+  ],
+  "barLength": [
+    { "length": 520 },
+    { "length": 620 },
+    { "length": 740 },
+    { "length": 860 }
+  ],
+  "barThickness": [
+    { "thickness": 36 },
+    { "thickness": 44 },
+    { "thickness": 52 },
+    { "thickness": 60 }
   ]
 }

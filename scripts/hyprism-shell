@@ -30,8 +30,21 @@ PANELS = {
     "network": "toggleNetwork",
     "bluetooth": "toggleBluetooth",
     "power": "togglePowerMenu",
+    "settings": "openSettings",
     "emoji": "toggleEmojiPicker",
     "recording": "toggleRecording",
+}
+BAR_EDGES = ("top", "bottom", "left", "right")
+BAR_ALIGNMENTS = ("start", "center", "end")
+BAR_ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
+BAR_PRESET_LEVELS = 4
+BAR_DEFAULTS = {
+    "edge": "top",
+    "align": "center",
+    "fill": False,
+    "lengthPreset": 1,
+    "thicknessPreset": 1,
+    "items": {name: True for name in BAR_ITEMS},
 }
 THEME_MODES = ("dark", "light")
 PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
@@ -758,6 +771,77 @@ def theme_command(args):
     return 0
 
 
+def valid_bar_preset(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value < BAR_PRESET_LEVELS
+
+
+def bar_state(config):
+    shell = config.get("shell")
+    stored = shell.get("bar") if isinstance(shell, dict) else None
+    stored = stored if isinstance(stored, dict) else {}
+    items = stored.get("items") if isinstance(stored.get("items"), dict) else {}
+    return {
+        "edge": stored.get("edge") if stored.get("edge") in BAR_EDGES else BAR_DEFAULTS["edge"],
+        "align": stored.get("align") if stored.get("align") in BAR_ALIGNMENTS else BAR_DEFAULTS["align"],
+        "fill": stored["fill"] if isinstance(stored.get("fill"), bool) else BAR_DEFAULTS["fill"],
+        "lengthPreset": stored["lengthPreset"] if valid_bar_preset(stored.get("lengthPreset")) else BAR_DEFAULTS["lengthPreset"],
+        "thicknessPreset": stored["thicknessPreset"] if valid_bar_preset(stored.get("thicknessPreset")) else BAR_DEFAULTS["thicknessPreset"],
+        "items": {name: items[name] if isinstance(items.get(name), bool) else True for name in BAR_ITEMS},
+    }
+
+
+def save_bar(config, state):
+    config.setdefault("shell", {})["bar"] = state
+    write_config(config)
+
+
+@contextlib.contextmanager
+def bar_lock():
+    path = hyprland_appearance().cache_dir() / "state/bar.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def bar_command(args):
+    with bar_lock():
+        return apply_bar_command(args)
+
+
+def apply_bar_command(args):
+    config = configuration()
+    state = bar_state(config)
+    if args.bar_command == "get":
+        print(json.dumps(state, indent=2))
+        return 0
+    if args.bar_command == "reset":
+        save_bar(config, copy.deepcopy(BAR_DEFAULTS))
+        print("reset")
+        return 0
+    if args.bar_command == "item":
+        if args.bar_action == "list":
+            for name in BAR_ITEMS:
+                print(f"{name}\t{'on' if state['items'][name] else 'off'}")
+            return 0
+        state["items"][args.name] = args.state == "on"
+        save_bar(config, state)
+        print(f"{args.name}\t{args.state}")
+        return 0
+    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset"}[args.bar_command]
+    if args.bar_action == "get":
+        value = state[key]
+        print("on" if value is True else "off" if value is False else value)
+        return 0
+    state[key] = args.value == "on" if key == "fill" else args.value
+    save_bar(config, state)
+    print(args.value)
+    return 0
+
+
 @contextlib.contextmanager
 def layout_lock():
     path = hyprland_appearance().cache_dir() / "state/layout.lock"
@@ -1382,6 +1466,29 @@ def parser():
     schedule_commands.add_parser("enable", help="enable and apply the schedule")
     schedule_commands.add_parser("disable", help="disable the schedule")
 
+    bar = commands.add_parser("bar", help="configure the shell bar")
+    bar_commands = bar.add_subparsers(dest="bar_command", required=True)
+    bar_commands.add_parser("get", help="print the bar configuration")
+    bar_commands.add_parser("reset", help="restore the default bar")
+    for name, help_text, choices, kind in (
+        ("edge", "screen edge that holds the bar", BAR_EDGES, str),
+        ("align", "bar alignment along the edge", BAR_ALIGNMENTS, str),
+        ("fill", "stretch the bar across the whole edge", ("on", "off"), str),
+        ("length", "bar length preset along the edge", range(BAR_PRESET_LEVELS), int),
+        ("thickness", "bar thickness preset", range(BAR_PRESET_LEVELS), int),
+    ):
+        setting = bar_commands.add_parser(name, help=help_text)
+        setting_commands = setting.add_subparsers(dest="bar_action", required=True)
+        setting_commands.add_parser("get", help=f"print the {name} setting")
+        setting_set = setting_commands.add_parser("set", help=f"set the {name} setting")
+        setting_set.add_argument("value", type=kind, choices=choices)
+    bar_items = bar_commands.add_parser("item", help="choose which elements the bar shows")
+    bar_item_commands = bar_items.add_subparsers(dest="bar_action", required=True)
+    bar_item_commands.add_parser("list", help="list bar elements and their state")
+    bar_item_set = bar_item_commands.add_parser("set", help="show or hide a bar element")
+    bar_item_set.add_argument("name", choices=BAR_ITEMS)
+    bar_item_set.add_argument("state", choices=("on", "off"))
+
     layout = commands.add_parser("layout", help="manage the tiling layout of normal workspaces")
     layout_commands = layout.add_subparsers(dest="layout_command", required=True)
     layout_commands.add_parser("get", help="print the selected layout")
@@ -1459,6 +1566,8 @@ def main():
         return language_command(args)
     if args.command == "theme":
         return theme_command(args)
+    if args.command == "bar":
+        return bar_command(args)
     if args.command == "layout":
         return layout_command(args)
     if args.command == "keyboard":

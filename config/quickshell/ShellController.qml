@@ -70,6 +70,12 @@ Item {
     }
     readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 1
     readonly property int blurPreset: config.shell ? config.shell.blurPreset : 2
+    readonly property var bar: Design.barConfig(config.shell)
+    readonly property string barEdge: bar.edge
+    readonly property string barAlign: bar.align
+    readonly property bool barFill: bar.fill
+    readonly property var barItems: bar.items
+    readonly property bool barVertical: barEdge === "left" || barEdge === "right"
     readonly property var normalLayouts: ["scrolling", "dwindle"]
     readonly property string normalLayout: config.hyprland && config.hyprland.layout === "scrolling" ? "scrolling" : "dwindle"
     readonly property date currentTime: systemClock.date
@@ -130,6 +136,7 @@ Item {
             blurPreset: 2,
             animationFast: Design.animationFast,
             animationNormal: Design.animationMorph,
+            bar: Design.barConfig(null),
             widgetLayout: { side: "right", position: "legacy" },
             widgets: mergedWidgetConfig({})
         }
@@ -378,6 +385,57 @@ Item {
         if (normalLayouts.indexOf(layout) < 0) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { layout: layout }) })
         run([rootDir + "/scripts/hyprism-shell", "layout", "set", layout])
+    }
+
+    function barCommand(parts) {
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "bar"].concat(parts))
+    }
+
+    function updateBar(change) {
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { bar: Object.assign({}, bar, change) }) })
+    }
+
+    function setBarEdge(edge) {
+        if (Design.barEdges.indexOf(edge) < 0 || edge === bar.edge) return
+        updateBar({ edge: edge })
+        barCommand(["edge", "set", edge])
+    }
+
+    function setBarAlign(align) {
+        if (Design.barAlignments.indexOf(align) < 0 || align === bar.align) return
+        updateBar({ align: align })
+        barCommand(["align", "set", align])
+    }
+
+    function setBarFill(enabled) {
+        if (enabled === bar.fill) return
+        updateBar({ fill: enabled })
+        barCommand(["fill", "set", enabled ? "on" : "off"])
+    }
+
+    function setBarLength(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === bar.lengthPreset) return
+        updateBar({ lengthPreset: preset })
+        barCommand(["length", "set", String(preset)])
+    }
+
+    function setBarThickness(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === bar.thicknessPreset) return
+        updateBar({ thicknessPreset: preset })
+        barCommand(["thickness", "set", String(preset)])
+    }
+
+    function setBarItem(name, enabled) {
+        if (Design.barItemNames.indexOf(name) < 0 || bar.items[name] === enabled) return
+        updateBar({ items: Object.assign({}, bar.items, { [name]: enabled }) })
+        barCommand(["item", "set", name, enabled ? "on" : "off"])
+    }
+
+    function resetBar() {
+        updateBar(Design.barConfig(null))
+        barCommand(["reset"])
     }
 
     function resetThemeSettings() {
