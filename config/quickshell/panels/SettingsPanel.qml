@@ -19,15 +19,15 @@ FocusScope {
     function saveSchedule() {
         feedback = ""
         if (!validTime(lightStart.text) || !validTime(darkStart.text)) {
-            feedback = I18n.tr("themeSettings.invalidTime")
+            feedback = I18n.tr("settings.invalidTime")
             return
         }
         if (lightStart.text === darkStart.text) {
-            feedback = I18n.tr("themeSettings.sameTime")
+            feedback = I18n.tr("settings.sameTime")
             return
         }
         controller.setThemeSchedule(lightStart.text, darkStart.text, true)
-        feedback = I18n.tr("themeSettings.saved")
+        feedback = I18n.tr("settings.saved")
     }
 
     function takeInitialFocus() {
@@ -69,7 +69,7 @@ FocusScope {
 
                     Text {
                         Layout.fillWidth: true
-                        text: I18n.tr("themeSettings.title")
+                        text: I18n.tr("settings.title")
                         color: panel.theme.colors.foreground
                         font.family: Design.fontFamily
                         font.pixelSize: Design.fontSizeLg
@@ -78,7 +78,7 @@ FocusScope {
 
                     Text {
                         Layout.fillWidth: true
-                        text: I18n.tr("themeSettings.description")
+                        text: I18n.tr("settings.description")
                         color: panel.theme.colors.mutedForeground
                         font.family: Design.fontFamily
                         font.pixelSize: Design.fontSizeSm
@@ -97,9 +97,9 @@ FocusScope {
                 id: appearance
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.appearance")
+                label: I18n.tr("settings.appearance")
                 iconName: "lightTheme"
-                options: [I18n.tr("themeSettings.auto"), I18n.tr("themeSettings.light"), I18n.tr("themeSettings.dark")]
+                options: [I18n.tr("settings.auto"), I18n.tr("settings.light"), I18n.tr("settings.dark")]
                 value: panel.appearanceIndex
                 onChanged: value => panel.controller.setAppearanceMode(["auto", "light", "dark"][value])
             }
@@ -115,7 +115,7 @@ FocusScope {
                     spacing: Design.spacingXs
 
                     Text {
-                        text: I18n.tr("themeSettings.lightStart")
+                        text: I18n.tr("settings.lightStart")
                         color: panel.theme.colors.mutedForeground
                         font.family: Design.fontFamily
                         font.pixelSize: Design.fontSizeXs
@@ -145,7 +145,7 @@ FocusScope {
                     spacing: Design.spacingXs
 
                     Text {
-                        text: I18n.tr("themeSettings.darkStart")
+                        text: I18n.tr("settings.darkStart")
                         color: panel.theme.colors.mutedForeground
                         font.family: Design.fontFamily
                         font.pixelSize: Design.fontSizeXs
@@ -174,7 +174,7 @@ FocusScope {
                     id: saveButton
                     Layout.alignment: Qt.AlignBottom
                     theme: panel.theme
-                    text: I18n.tr("themeSettings.save")
+                    text: I18n.tr("settings.save")
                     compact: true
                     iconName: "check"
                     onClicked: panel.saveSchedule()
@@ -185,7 +185,7 @@ FocusScope {
                 Layout.fillWidth: true
                 visible: panel.schedule.enabled && panel.feedback.length > 0
                 text: panel.feedback
-                color: panel.feedback === I18n.tr("themeSettings.saved") ? panel.theme.colors.accent : panel.theme.colors.error
+                color: panel.feedback === I18n.tr("settings.saved") ? panel.theme.colors.accent : panel.theme.colors.error
                 font.family: Design.fontFamily
                 font.pixelSize: Design.fontSizeXs
                 elide: Text.ElideRight
@@ -195,8 +195,8 @@ FocusScope {
                 id: palette
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.palette")
-                status: panel.controller.appliedThemePalette !== panel.controller.themePalette ? I18n.tr("themeSettings.applying") : ""
+                label: I18n.tr("settings.palette")
+                status: panel.controller.appliedThemePalette !== panel.controller.themePalette ? I18n.tr("settings.applying") : ""
                 options: panel.controller.themePalettes
                 catalog: panel.controller.paletteCatalog
                 variant: panel.controller.lightTheme ? "light" : "dark"
@@ -210,9 +210,9 @@ FocusScope {
                 enabled: panel.controller.themePalette === "wallpaper"
                 opacity: enabled ? 1 : .45
                 theme: panel.theme
-                label: I18n.tr("themeSettings.whiteTemperature")
+                label: I18n.tr("settings.whiteTemperature")
                 iconName: "whiteTemperature"
-                options: [I18n.tr("themeSettings.temperatureNeutral"), I18n.tr("themeSettings.temperatureSoft"), I18n.tr("themeSettings.temperatureWarm"), I18n.tr("themeSettings.temperatureAmber")]
+                options: [I18n.tr("settings.temperatureNeutral"), I18n.tr("settings.temperatureSoft"), I18n.tr("settings.temperatureWarm"), I18n.tr("settings.temperatureAmber")]
                 value: panel.controller.whiteTemperature
                 onChanged: value => panel.controller.setWhiteTemperature(value)
             }
@@ -221,9 +221,9 @@ FocusScope {
                 id: opacity
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.surfaceOpacity")
+                label: I18n.tr("settings.surfaceOpacity")
                 iconName: "brightness"
-                options: [I18n.tr("themeSettings.opacitySolid"), I18n.tr("themeSettings.opacitySoft"), I18n.tr("themeSettings.opacityGlass"), I18n.tr("themeSettings.opacityAiry")]
+                options: [I18n.tr("settings.opacitySolid"), I18n.tr("settings.opacitySoft"), I18n.tr("settings.opacityGlass"), I18n.tr("settings.opacityAiry")]
                 value: panel.controller.surfaceOpacityIndex
                 onChanged: value => panel.controller.setSurfaceOpacityPreset(value)
             }
@@ -232,9 +232,9 @@ FocusScope {
                 id: corners
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.cornerRadius")
+                label: I18n.tr("settings.cornerRadius")
                 iconName: "settings"
-                options: [I18n.tr("themeSettings.radiusSharp"), I18n.tr("themeSettings.radiusDefault"), I18n.tr("themeSettings.radiusSoft"), I18n.tr("themeSettings.radiusRound")]
+                options: [I18n.tr("settings.radiusSharp"), I18n.tr("settings.radiusDefault"), I18n.tr("settings.radiusSoft"), I18n.tr("settings.radiusRound")]
                 value: panel.controller.cornerRadiusPreset
                 onChanged: value => panel.controller.setCornerRadiusPreset(value)
             }
@@ -243,9 +243,9 @@ FocusScope {
                 id: blur
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.blur")
+                label: I18n.tr("settings.blur")
                 iconName: "brightness"
-                options: [I18n.tr("themeSettings.blurOff"), I18n.tr("themeSettings.blurSoft"), I18n.tr("themeSettings.blurDefault"), I18n.tr("themeSettings.blurStrong")]
+                options: [I18n.tr("settings.blurOff"), I18n.tr("settings.blurSoft"), I18n.tr("settings.blurDefault"), I18n.tr("settings.blurStrong")]
                 value: panel.controller.blurPreset
                 onChanged: value => panel.controller.setBlurPreset(value)
             }
@@ -254,9 +254,9 @@ FocusScope {
                 id: layout
                 Layout.fillWidth: true
                 theme: panel.theme
-                label: I18n.tr("themeSettings.layout")
+                label: I18n.tr("settings.layout")
                 iconName: "layout"
-                options: [I18n.tr("themeSettings.layoutScrolling"), I18n.tr("themeSettings.layoutDwindle")]
+                options: [I18n.tr("settings.layoutScrolling"), I18n.tr("settings.layoutDwindle")]
                 value: Math.max(0, panel.controller.normalLayouts.indexOf(panel.controller.normalLayout))
                 onChanged: value => panel.controller.setNormalLayout(panel.controller.normalLayouts[value])
             }
@@ -265,7 +265,7 @@ FocusScope {
                 id: resetButton
                 Layout.fillWidth: true
                 theme: panel.theme
-                text: I18n.tr("themeSettings.reset")
+                text: I18n.tr("settings.reset")
                 iconName: "refresh"
                 onClicked: panel.controller.resetThemeSettings()
             }

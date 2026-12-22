@@ -404,8 +404,9 @@ ShellRoot {
         function toggleWallpaperPicker(): void { shellController.toggleWallpaperPicker(root.focusedScreenName()) }
         function toggleNetwork(): void { shellController.toggleNetwork(root.focusedScreenName()) }
         function toggleBluetooth(): void { shellController.toggleBluetoothPanel(root.focusedScreenName()) }
-        function openThemeSchedule(): void { shellController.openThemeSchedule(root.focusedScreenName()) }
-        function openThemeSettings(): void { shellController.openThemeSettings(root.focusedScreenName()) }
+        function openSettings(): void { shellController.openSettings(root.focusedScreenName()) }
+        function openThemeSchedule(): void { shellController.openSettings(root.focusedScreenName()) }
+        function openThemeSettings(): void { shellController.openSettings(root.focusedScreenName()) }
         function togglePowerMenu(): void { shellController.togglePowerMenu(root.focusedScreenName()) }
         function toggleEmojiPicker(): void { shellController.toggleEmojiPicker(root.focusedScreenName()) }
         function toggleRecording(): void { shellController.toggleRecording(root.focusedScreenName()) }
@@ -519,7 +520,7 @@ ShellRoot {
         function color(value: string): void { shellController.showOsd(I18n.tr("osd.color"), value) }
         function night(value: string): void { shellController.showOsd(I18n.tr("hub.nightMode"), value === "enabled" ? I18n.tr("common.enabled") : I18n.tr("common.disabled")) }
         function layout(value: string): void {
-            if (["scrolling", "dwindle"].indexOf(value) >= 0) shellController.showOsd(I18n.tr("osd.layout"), I18n.tr(value === "scrolling" ? "themeSettings.layoutScrolling" : "themeSettings.layoutDwindle"))
+            if (["scrolling", "dwindle"].indexOf(value) >= 0) shellController.showOsd(I18n.tr("osd.layout"), I18n.tr(value === "scrolling" ? "settings.layoutScrolling" : "settings.layoutDwindle"))
         }
     }
     IpcHandler {

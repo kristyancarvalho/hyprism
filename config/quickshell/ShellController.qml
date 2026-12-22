@@ -12,7 +12,7 @@ Item {
     property string targetScreenName: ""
     property string osdKind: ""
     property string osdValue: ""
-    readonly property var hubSurfaceModes: ["control", "network", "bluetooth", "themeSettings"]
+    readonly property var hubSurfaceModes: ["control", "network", "bluetooth", "settings"]
     readonly property bool hubSurfaceOpen: hubSurfaceModes.indexOf(mode) >= 0
     property bool floatingSurfacesSuppressed: false
     property bool sessionLocked: false
@@ -114,7 +114,7 @@ Item {
     property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 1, blurPreset: 2, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
     property string rootDir: Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../.."
     readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
-    readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "themeSettings", "power", "emoji", "switcher", "recordingSelector"]
+    readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
 
     ListModel { id: switcherWindowModel }
 
@@ -213,8 +213,9 @@ Item {
     }
     function openNetwork(screenName) { openPanel("network", screenName) }
     function openBluetooth(screenName) { openPanel("bluetooth", screenName) }
-    function openThemeSettings(screenName) { openPanel("themeSettings", screenName) }
-    function openThemeSchedule(screenName) { openThemeSettings(screenName) }
+    function openSettings(screenName) { openPanel("settings", screenName) }
+    function openThemeSettings(screenName) { openSettings(screenName) }
+    function openThemeSchedule(screenName) { openSettings(screenName) }
     function openPowerMenu(screenName) { openPanel("power", screenName) }
     function openEmojiPicker(screenName) { openPanel("emoji", screenName) }
     function openRecording(screenName) { openPanel("recordingSelector", screenName) }

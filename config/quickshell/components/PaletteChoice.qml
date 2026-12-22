@@ -29,7 +29,7 @@ Rectangle {
 
     function title(name) {
         const entry = catalog[name]
-        return entry ? entry.name : I18n.tr("themeSettings.paletteWallpaper")
+        return entry ? entry.name : I18n.tr("settings.paletteWallpaper")
     }
 
     Keys.onPressed: event => {

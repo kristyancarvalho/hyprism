@@ -234,7 +234,7 @@ Item {
                     active: controller.lightTheme
                     onFocusEntered: panel.selectedAction = 5
                     onPrimaryClicked: controller.toggleLightTheme()
-                    onDetailClicked: controller.openThemeSettings(controller.targetScreenName)
+                    onDetailClicked: controller.openSettings(controller.targetScreenName)
                 }
             }
 

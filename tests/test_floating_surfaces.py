@@ -13,7 +13,7 @@ class FloatingSurfaceTests(unittest.TestCase):
     def test_hub_surface_covers_hub_and_its_detail_panels(self):
         controller = self.read("ShellController.qml")
         modes = re.search(r"hubSurfaceModes: \[([^\]]*)\]", controller).group(1)
-        self.assertEqual(re.findall(r'"([^"]+)"', modes), ["control", "network", "bluetooth", "themeSettings"])
+        self.assertEqual(re.findall(r'"([^"]+)"', modes), ["control", "network", "bluetooth", "settings"])
         self.assertIn("if (floatingSurfacesSuppressed) return", controller)
         self.assertIn("onTriggered: controller.floatingSurfacesSuppressed = controller.hubSurfaceOpen", controller)
 

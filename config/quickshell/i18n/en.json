@@ -126,9 +126,9 @@
     "invalidTime": "Use a valid 24-hour time (HH:MM).",
     "sameTime": "Light and dark start times must differ."
   },
-  "themeSettings": {
-    "title": "Theme Settings",
-    "description": "Adjust the shell appearance.",
+  "settings": {
+    "title": "Settings",
+    "description": "Adjust the shell appearance and behavior.",
     "appearance": "Appearance",
     "auto": "Auto",
     "light": "Light",

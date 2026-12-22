@@ -126,9 +126,9 @@
     "invalidTime": "Use um horário válido de 24 horas (HH:MM).",
     "sameTime": "Os horários de início devem ser diferentes."
   },
-  "themeSettings": {
-    "title": "Configurações do tema",
-    "description": "Ajuste a aparência do shell.",
+  "settings": {
+    "title": "Configurações",
+    "description": "Ajuste a aparência e o comportamento do shell.",
     "appearance": "Aparência",
     "auto": "Auto",
     "light": "Claro",
