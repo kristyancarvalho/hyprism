@@ -74,4 +74,5 @@ sha256sums=('@SHA256@')
 package() {
   cd "hyprism-${pkgver}"
   make install-system PREFIX=/usr DESTDIR="$pkgdir" PACKAGE_NAME="$pkgname"
+  printf '%s\n' "$pkgver" >"$pkgdir/usr/share/hyprism/VERSION"
 }

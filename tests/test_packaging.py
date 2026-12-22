@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingTests(unittest.TestCase):
+    def test_colloid_uses_gtk_window_buttons(self):
+        patch = (ROOT / "config/matugen/colloid-matugen.patch").read_text(encoding="utf-8")
+        self.assertIn("+$window_button: 'normal';", patch)
+
     def test_installer_invalidates_colloid_when_source_patch_changes(self):
         installer = (ROOT / "install.sh").read_text(encoding="utf-8")
         self.assertIn('colloid_patch_hash=$(sha256sum "$runtime_root/config/matugen/colloid-matugen.patch"', installer)
@@ -129,6 +133,9 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("git+${url}.git#branch=main", vcs)
         self.assertIn("provides=(\"hyprism-shell=${pkgver}\")", vcs)
         self.assertIn("conflicts=('hyprism-shell')", vcs)
+        record = "printf '%s\\n' \"$pkgver\" >\"$pkgdir/usr/share/hyprism/VERSION\""
+        self.assertIn(record, stable)
+        self.assertIn(record, vcs)
 
     def test_aur_workflows_prepare_git_before_checkout(self):
         for workflow_name in ("aur-stable.yml", "aur-git.yml"):

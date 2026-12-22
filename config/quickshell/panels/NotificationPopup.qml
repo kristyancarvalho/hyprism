@@ -21,7 +21,7 @@ PanelWindow {
     screen: shellScreen
     visible: shellScreen !== null && !suppressed && (notifications.count > 0 || removalPending)
     anchors.top: true
-    margins.top: Design.compactReservedHeight(controller.config.shell) + 6
+    margins.top: Design.barInsets(controller.config.shell).top + 6
     implicitWidth: 360
     implicitHeight: Math.min(stack.contentHeight + (overflow.visible ? overflow.height + Design.spacingSm : 0), Math.max(120, shellScreen ? shellScreen.height - margins.top - 16 : 600))
     color: "transparent"

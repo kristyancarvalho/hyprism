@@ -7,6 +7,7 @@ Glass {
     required property var session
     required property var controller
     required property real screenWidth
+    required property real screenHeight
     readonly property var shellConfig: controller.config.shell
     readonly property bool revealed: session.promptVisible && session.secure
     readonly property bool failed: session.authState === "failed" || session.authState === "maxTries" || session.authState === "error"
@@ -18,19 +19,32 @@ Glass {
         return session.pamMessage
     }
     readonly property int horizontalPadding: Design.compactHorizontalPadding
-    readonly property real barWidth: Design.compactWidth(shellConfig, screenWidth)
-    readonly property real restWidth: Math.max(Math.min(barWidth, 280), Math.round(barWidth * .62))
+    readonly property string edge: controller.barEdge
+    readonly property string align: controller.barAlign
+    readonly property bool fill: controller.barFill
+    readonly property bool vertical: controller.barVertical
+    readonly property real progress: session.morphProgress
+    readonly property real thickness: Design.barThickness(shellConfig)
+    readonly property real barLength: Design.barLength(shellConfig, vertical ? screenHeight : screenWidth)
+    readonly property real presetLength: Design.barLengths[controller.bar.lengthPreset]
+    readonly property real finalWidth: vertical ? thickness : barLength
+    readonly property real finalHeight: vertical ? barLength : thickness
+    readonly property real restLength: Math.max(Math.min(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32), 280), Math.round(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32) * .62))
+    readonly property real restWidth: vertical ? Design.barExpandedThickness : restLength
+    readonly property real restHeight: thickness
+    readonly property real restMargin: Design.compactTopMargin(shellConfig)
+    readonly property real edgeMargin: restMargin + (Design.barMargin(shellConfig) - restMargin) * progress
+    readonly property real alongMargin: restMargin + ((fill ? 0 : restMargin) - restMargin) * progress
+    readonly property real finalRadius: Design.barRadius(shellConfig)
     property real shake: 0
     property real lift: revealed ? 0 : -8
     property int nextDot: 0
 
-    anchors.top: parent.top
-    anchors.topMargin: Design.compactTopMargin(shellConfig) + lift
-    anchors.horizontalCenter: parent.horizontalCenter
-    anchors.horizontalCenterOffset: shake
-    width: restWidth + (barWidth - restWidth) * session.morphProgress
-    height: Design.compactHeight(shellConfig)
-    radius: Design.radiusIslandCompact
+    x: vertical ? (edge === "left" ? edgeMargin + lift : parent.width - width - edgeMargin - lift) + shake : (align === "start" ? alongMargin : align === "end" ? parent.width - width - alongMargin : Math.round((parent.width - width) / 2)) + shake
+    y: vertical ? (align === "start" ? alongMargin : align === "end" ? parent.height - height - alongMargin : Math.round((parent.height - height) / 2)) : (edge === "top" ? edgeMargin + lift : parent.height - height - edgeMargin - lift)
+    width: restWidth + (finalWidth - restWidth) * progress
+    height: restHeight + (finalHeight - restHeight) * progress
+    radius: Design.radiusIslandCompact + (finalRadius - Design.radiusIslandCompact) * progress
     surfaceOpacity: shellConfig.surfaceOpacity
     opacity: revealed ? 1 : 0
     visible: opacity > 0

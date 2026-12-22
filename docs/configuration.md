@@ -46,16 +46,33 @@ See [Theming](theming.md) for how these values reach each application.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `shell.primaryMonitor` | `""` | Fallback output for panels when Hyprland reports no focused monitor; panels otherwise open on the focused monitor |
-| `shell.islandWidth` | `620` | Width of the expanded island in pixels |
-| `shell.compactHeight` | `44` | Height of the compact bar |
-| `shell.topMargin` | `8` | Gap above the bar |
-| `shell.reserveGap` | `4` | Gap between the compact bar and the space reserved for windows |
+| `shell.islandWidth` | `620` | Legacy bar length, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
+| `shell.compactHeight` | `44` | Legacy bar thickness, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
+| `shell.topMargin` | `8` | Gap between the bar and the screen edge it sits on; `0` when the bar is full width |
+| `shell.reserveGap` | `4` | Gap between the bar and the space reserved for windows |
 | `shell.animationFast`, `shell.animationNormal` | `110`, `150` | Animation durations in milliseconds |
 | `shell.widgetLayout.position` | `"center"` | Desktop widget board position: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
 
+### Bar
+
+The bar is configured in Settings → Bar or with `hyprism-shell bar`. All fields live under `shell.bar`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `shell.bar.edge` | `"top"` | Screen edge: `top`, `bottom`, `left`, `right` |
+| `shell.bar.align` | `"center"` | Position along the edge: `start`, `center`, `end`; `start` and `end` place the bar in a corner |
+| `shell.bar.fill` | `false` | Stretch the bar across the whole edge with no margin or rounded corners, like a traditional panel |
+| `shell.bar.lengthPreset` | `1` | Size along the edge, `0..3`: 520, 620, 740, 860 px (ignored when `fill` is on) |
+| `shell.bar.thicknessPreset` | `1` | Size across the edge, `0..3`: 36, 44, 52, 60 px |
+| `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
+
+The Width and Height controls in Settings map to length and thickness depending on the edge: on a top or bottom bar, width is the length; on a left or right bar, width is the thickness. The preset sizes come from `config/theme/presets.json`.
+
+A left or right bar shows only icons. Hovering it widens it to show the network name, connected Bluetooth device, battery percentage, time, date and weather, and media while something is playing. Menus open from the bar's edge, and the power menu, window switcher and recording selector switch to a vertical layout. The battery indicator only appears on machines with a system battery; batteries of peripherals such as wireless mice are ignored. The lock screen password prompt uses the same edge, alignment, size and full width setting, because it morphs into the bar at unlock.
+
 ### Desktop widgets
 
-Each widget has `shell.widgets.<name>.enabled`. Some accept extra options:
+Each widget has `shell.widgets.<name>.enabled`, which you can change from Settings → Widgets (one toggle per widget and one for all of them) or with `hyprism-shell widgets`. Some accept extra options:
 
 | Widget | Option | Default | Meaning |
 | --- | --- | --- | --- |

@@ -365,6 +365,62 @@ elif name == "satty":
         self.assertEqual(updated["shell"]["blurPreset"], 2)
         self.assertEqual(updated["weather"]["location"], "Preserve Me")
 
+    def test_settings_reset_restores_theme_bar_and_widgets_together(self):
+        self.use_fake_theme_runtime()
+        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        configured = self.read_config()
+        configured["appearance"].update({"mode": "light", "palette": "nord", "whiteTemperature": 2})
+        configured["shell"]["cornerRadiusPreset"] = 3
+        configured["shell"]["bar"] = {"edge": "right", "align": "end", "fill": True, "lengthPreset": 3, "thicknessPreset": 0, "items": {"clock": False, "battery": False}}
+        configured["shell"]["widgets"]["clock"] = False
+        configured["shell"]["widgets"]["system"]["enabled"] = False
+        configured["shell"]["widgets"]["tasks"] = {"enabled": False, "limit": 7}
+        configured["weather"]["location"] = "Preserve Me"
+        runtime_config.write_text(json.dumps(configured), encoding="utf-8")
+        self.config = runtime_config
+        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+
+        result = self.run_cli("settings", "reset")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = self.read_config()
+        defaults = json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))
+        self.assertEqual(updated["shell"]["bar"], defaults["shell"]["bar"])
+        self.assertEqual(updated["appearance"]["mode"], "dark")
+        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 1)
+        for name, widget in updated["shell"]["widgets"].items():
+            self.assertTrue(widget["enabled"], name)
+        self.assertEqual(updated["shell"]["widgets"]["tasks"]["limit"], 7)
+        self.assertEqual(updated["weather"]["location"], "Preserve Me")
+
+    def test_version_flag_prefers_the_version_recorded_by_the_package(self):
+        runtime = Path(self.temporary.name) / "packaged"
+        runtime.mkdir()
+        (runtime / "VERSION").write_text("1.2.3\n", encoding="utf-8")
+        self.environment["HYPRISM_ROOT"] = str(runtime)
+        for flag in ("--version", "-V", "-v"):
+            with self.subTest(flag=flag):
+                result = self.run_cli(flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "hyprism-shell 1.2.3\n")
+
+    def test_version_flag_describes_a_git_checkout_without_a_recorded_version(self):
+        result = self.run_cli("--version")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"^hyprism-shell (\d+\.\d+\.\d+\S*|[0-9a-f]{7,}\S*)\n$")
+        self.assertNotIn("unknown", result.stdout)
+
+    def test_version_flag_reports_unknown_outside_a_checkout_or_package(self):
+        empty = Path(self.temporary.name) / "bare"
+        (empty / "scripts").mkdir(parents=True)
+        copied = empty / "scripts/hyprism-shell"
+        copied.write_text((ROOT / "scripts/hyprism-shell").read_text(encoding="utf-8"), encoding="utf-8")
+        copied.chmod(0o755)
+        self.environment["HYPRISM_ROOT"] = str(empty)
+        result = subprocess.run([str(copied), "--version"], env=self.environment, text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "hyprism-shell unknown\n")
+
     def use_fake_hyprctl(self):
         directory = Path(self.temporary.name) / "hyprctl-bin"
         directory.mkdir(exist_ok=True)

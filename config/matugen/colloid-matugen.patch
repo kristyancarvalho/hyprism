@@ -264,3 +264,16 @@ diff --git a/src/sass/libadwaita/widgets/_views.scss b/src/sass/libadwaita/widge
 +  transition: none;
 +  animation: none;
  }
+diff --git a/src/sass/_tweaks.scss b/src/sass/_tweaks.scss
+index 6170a53..fb5b26b 100644
+--- a/src/sass/_tweaks.scss
++++ b/src/sass/_tweaks.scss
+@@ -29,7 +29,7 @@ $blackness: 'false';
+ $rimless: 'false';
+ 
+ // Windows button style : mac/normal
+-$window_button: 'mac';
++$window_button: 'normal';
+ 
+ // Gnome-Shell float panel version
+ $float: 'false';

@@ -138,6 +138,24 @@ Item {
                 }
 
                 CompactBarItem {
+                    id: settingsButton
+                    Layout.preferredWidth: Math.max(36, implicitWidth)
+                    theme: panel.theme
+                    iconName: "settings"
+                    iconOnly: true
+                    clickable: true
+                    activeFocusOnTab: true
+                    Accessible.name: I18n.tr("hub.settings")
+                    onClicked: controller.openSettings(controller.targetScreenName)
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                            settingsButton.clicked()
+                            event.accepted = true
+                        }
+                    }
+                }
+
+                CompactBarItem {
                     id: power
                     Layout.preferredWidth: Math.max(36, implicitWidth)
                     theme: panel.theme
@@ -225,16 +243,15 @@ Item {
                     onClicked: panel.notificationServer.toggleDoNotDisturb()
                 }
 
-                SplitActionButton {
+                ActionButton {
                     id: themeAction
                     width: (parent.width - 8) / 2
                     theme: panel.theme
                     label: I18n.tr("hub.lightTheme")
                     iconName: "lightTheme"
                     active: controller.lightTheme
-                    onFocusEntered: panel.selectedAction = 5
-                    onPrimaryClicked: controller.toggleLightTheme()
-                    onDetailClicked: controller.openThemeSettings(controller.targetScreenName)
+                    onActiveFocusChanged: if (activeFocus) panel.selectedAction = 5
+                    onClicked: controller.toggleLightTheme()
                 }
             }
 

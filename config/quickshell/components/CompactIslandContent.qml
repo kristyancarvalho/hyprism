@@ -7,6 +7,7 @@ Item {
     required property var controller
     required property var theme
     required property var notifications
+    readonly property var items: controller.barItems
 
     Item {
         anchors.fill: parent
@@ -23,6 +24,8 @@ Item {
 
             WorkspaceStrip {
                 id: workspaces
+                visible: compact.items.workspaces
+                width: visible ? implicitWidth : 0
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 shellScreen: compact.shellScreen
@@ -31,9 +34,9 @@ Item {
 
             CompactBarItem {
                 id: mediaItem
-                visible: compact.controller.mediaAvailable()
+                visible: compact.items.media && compact.controller.mediaAvailable()
                 anchors.left: workspaces.right
-                anchors.leftMargin: Design.compactItemSpacing
+                anchors.leftMargin: workspaces.visible ? Design.compactItemSpacing : 0
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 theme: compact.theme
@@ -79,6 +82,7 @@ Item {
             }
 
             CompactBarItem {
+                visible: compact.items.clock
                 theme: compact.theme
                 filled: false
                 label: compact.controller.formattedDate("HH:mm")
@@ -87,7 +91,7 @@ Item {
             }
 
             CompactBarItem {
-                visible: compact.controller.weather.temperature !== null
+                visible: compact.items.weather && compact.controller.weather.temperature !== null
                 theme: compact.theme
                 iconName: compact.controller.weatherIconName(compact.controller.weather.weatherCode)
                 label: Math.round(Design.safeNumber(compact.controller.weather.temperature, 0)) + "°"
@@ -104,6 +108,7 @@ Item {
             spacing: Design.compactItemSpacing
 
             CompactBarItem {
+                visible: compact.items.network
                 theme: compact.theme
                 iconName: compact.controller.networkIconName()
                 iconSize: Design.compactConnectivityIconSize
@@ -114,7 +119,7 @@ Item {
             }
 
             CompactBarItem {
-                visible: compact.controller.system.bluetooth.available
+                visible: compact.items.bluetooth && compact.controller.system.bluetooth.available
                 theme: compact.theme
                 iconName: compact.controller.bluetoothIconName()
                 iconSize: Design.compactConnectivityIconSize
@@ -124,6 +129,7 @@ Item {
             }
 
             BatteryStatus {
+                visible: compact.items.battery && compact.controller.system.battery.available
                 theme: compact.theme
                 controller: compact.controller
                 showPercentage: false

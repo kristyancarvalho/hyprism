@@ -20,40 +20,90 @@ PanelWindow {
     readonly property bool fullscreenActive: HyprlandService.monitorHasFullscreen(shellScreen)
     readonly property int availableWidth: shellScreen ? shellScreen.width : 1024
     readonly property int availableHeight: shellScreen ? shellScreen.height : 768
-    readonly property int safeWidth: Math.max(320, availableWidth - 32)
-    readonly property int safeHeight: Math.max(Design.compactBarHeight, availableHeight - Design.compactTopMargin(controller.config.shell) - 16)
-    readonly property int compactWidth: Design.compactWidth(controller.config.shell, availableWidth)
+    readonly property string edge: controller.barEdge
+    readonly property var barItems: controller.barItems
+    readonly property bool mediaShown: barItems.media && controller.mediaAvailable()
+    readonly property string align: controller.barAlign
+    readonly property bool fill: controller.barFill
+    readonly property bool vertical: controller.barVertical
+    readonly property int edgeMargin: Design.barMargin(controller.config.shell)
+    readonly property int alongMargin: fill ? 0 : edgeMargin
+    readonly property int barThickness: Design.barThickness(controller.config.shell)
+    readonly property int barLength: Design.barLength(controller.config.shell, vertical ? availableHeight : availableWidth)
+    readonly property int safeWidth: vertical ? Math.max(320, availableWidth - edgeMargin - 16) : Math.max(320, availableWidth - 32)
+    readonly property int safeHeight: vertical ? Math.max(120, availableHeight - 32) : Math.max(barThickness, availableHeight - edgeMargin - 16)
+    readonly property int minimumWidth: vertical ? barThickness : 320
+    readonly property int minimumHeight: vertical ? 120 : barThickness
+    readonly property int compactWidth: vertical ? barThickness : barLength
+    readonly property int compactHeight: vertical ? barLength : barThickness
+    readonly property real compactRadius: Design.barRadius(controller.config.shell)
+    readonly property bool anchorTop: edge === "top" || vertical && (fill || align === "start")
+    readonly property bool anchorBottom: edge === "bottom" || vertical && (fill || align === "end")
+    readonly property bool anchorLeft: edge === "left" || !vertical && (fill || align === "start")
+    readonly property bool anchorRight: edge === "right" || !vertical && (fill || align === "end")
+    readonly property bool glassTop: edge === "top" || vertical && align === "start"
+    readonly property bool glassBottom: edge === "bottom" || vertical && align === "end"
+    readonly property bool glassLeft: edge === "left" || !vertical && align === "start"
+    readonly property bool glassRight: edge === "right" || !vertical && align === "end"
     readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
     readonly property int morphWidthRounded: Math.round(morphWidth)
     readonly property int morphHeightRounded: Math.round(morphHeight)
-    readonly property int shadowTopInset: Math.min(Design.surfaceShadowExtent, Design.compactTopMargin(controller.config.shell))
+    readonly property int shadowInset: Math.min(Design.surfaceShadowExtent, edgeMargin)
+    readonly property int alongInset: Math.min(Design.surfaceShadowExtent, alongMargin)
     readonly property var desiredGeometry: geometryForMode(localMode)
-    property var morphFrom: ({ width: compactWidth, height: Design.compactHeight(controller.config.shell), radius: Design.radiusIslandCompact })
-    property var morphTarget: ({ width: compactWidth, height: Design.compactHeight(controller.config.shell), radius: Design.radiusIslandCompact })
+    property var morphFrom: ({ width: compactWidth, height: compactHeight, radius: compactRadius })
+    property var morphTarget: ({ width: compactWidth, height: compactHeight, radius: compactRadius })
     property real morphProgress: 1
     property bool acceptsFocusDismissal: false
-    readonly property real morphWidth: Design.clamp(morphFrom.width + (morphTarget.width - morphFrom.width) * morphProgress, 320, implicitWidth)
-    readonly property real morphHeight: Design.clamp(morphFrom.height + (morphTarget.height - morphFrom.height) * morphProgress, Design.compactHeight(controller.config.shell), implicitHeight)
+    readonly property real morphWidth: Design.clamp(morphFrom.width + (morphTarget.width - morphFrom.width) * morphProgress, minimumWidth, implicitWidth)
+    readonly property real morphHeight: Design.clamp(morphFrom.height + (morphTarget.height - morphFrom.height) * morphProgress, minimumHeight, implicitHeight)
+    readonly property alias surfaceItem: morphSurface
     readonly property real morphRadius: morphFrom.radius + (morphTarget.radius - morphFrom.radius) * morphProgress
+
+    function detailsHeight() {
+        const items = barItems
+        const weather = items.weather && controller.weather.temperature !== null
+        const hasTime = items.clock || weather
+        const media = items.media && controller.mediaPlaying()
+        const status = items.network || items.bluetooth && controller.system.bluetooth.available || items.battery && controller.system.battery.available
+        const rows = []
+        if (items.workspaces) rows.push(Design.workspaceCellSize)
+        if (items.workspaces && (hasTime || media || status)) rows.push(1)
+        if (controller.recording) rows.push(Design.compactItemHeight)
+        if (notifications.doNotDisturb) rows.push(Design.compactItemHeight)
+        if (hasTime) rows.push(items.clock ? 40 : Design.compactItemHeight)
+        if (media) rows.push(Design.compactItemHeight)
+        if (status && (hasTime || media || items.workspaces)) rows.push(1)
+        if (items.network) rows.push(Design.compactItemHeight)
+        if (items.bluetooth && controller.system.bluetooth.available) rows.push(Design.compactItemHeight)
+        if (items.battery && controller.system.battery.available) rows.push(Design.compactItemHeight)
+        const content = rows.reduce((sum, row) => sum + row, 0) + Math.max(0, rows.length - 1) * Design.spacingSm
+        return Math.max(minimumHeight, Math.round(content + Design.spacingLg * 2))
+    }
 
     function geometryForMode(mode) {
         let width = compactWidth
-        let height = Design.compactHeight(controller.config.shell)
-        if (mode === "hover") {
-            width = Math.min(safeWidth, 860)
-            height = controller.mediaAvailable() ? 88 : 64
+        let height = compactHeight
+        if (mode === "compact") {
+            return { width: compactWidth, height: compactHeight, radius: compactRadius }
+        } else if (mode === "hover" && vertical) {
+            width = Design.barExpandedThickness
+            height = fill ? compactHeight : Math.min(compactHeight, detailsHeight())
+        } else if (mode === "hover") {
+            width = fill ? compactWidth : Math.min(safeWidth, 860)
+            height = mediaShown ? 88 : 64
         } else if (mode === "launcher") {
-            width = Math.min(safeWidth, 720)
+            width = Math.min(safeWidth, vertical ? 440 : 720)
             height = Design.launcherHeight(controller.launcherResultCount)
         } else if (mode === "wallpaper") {
-            width = Math.min(safeWidth, 880)
+            width = Math.min(safeWidth, vertical ? 520 : 880)
             const columns = width >= 796 ? 4 : width >= 536 ? 3 : 2
             const rows = Math.max(1, Math.ceil(controller.wallpaperResultCount / columns))
             const cellHeight = Math.max(112, Math.min(142, (width - Design.spacingLg * 2) / columns * .66))
-            height = Math.min(560, 132 + rows * cellHeight)
+            height = Math.min(vertical ? 700 : 560, 132 + rows * cellHeight)
         } else if (mode === "clipboard") {
-            width = Math.min(safeWidth, 700)
-            height = Math.min(500, 120 + Math.max(58, controller.clipboardResultHeight))
+            width = Math.min(safeWidth, vertical ? 460 : 700)
+            height = Math.min(vertical ? 640 : 500, 120 + Math.max(58, controller.clipboardResultHeight))
         } else if (mode === "control") {
             width = Math.min(safeWidth, 600)
             height = 700
@@ -63,27 +113,28 @@ PanelWindow {
         } else if (mode === "bluetooth") {
             width = Math.min(safeWidth, 560)
             height = controller.system.bluetooth.available && controller.system.bluetooth.devices.length ? Math.min(460, 76 + Design.listContentHeight(controller.system.bluetooth.devices.length, 58, 6, 58)) : 170
-        } else if (mode === "themeSettings") {
+        } else if (mode === "settings") {
             width = Math.min(safeWidth, 560)
-            height = controller.config.appearance.schedule.enabled ? 878 : 802
+            height = Design.morphSurfaceMaxHeight
         } else if (mode === "power") {
-            width = Math.min(safeWidth, 640)
-            height = 300
+            width = Math.min(safeWidth, vertical ? 280 : 640)
+            height = vertical ? 470 : 300
         } else if (mode === "emoji") {
-            width = Math.min(safeWidth, Design.emojiPickerWidth)
+            width = Math.min(safeWidth, vertical ? 400 : Design.emojiPickerWidth)
             const columns = Design.gridColumnCount(width - 2 * Design.spacingLg, Design.emojiCellSize)
-            height = Math.min(360, 90 + Design.gridContentHeight(controller.emojiResultCount, columns, Design.emojiCellSize, Design.emojiCellSize))
+            height = Math.min(vertical ? 560 : 360, 90 + Design.gridContentHeight(controller.emojiResultCount, columns, Design.emojiCellSize, Design.emojiCellSize))
         } else if (mode === "switcher") {
-            width = Math.min(safeWidth, 920)
-            height = 220
+            width = Math.min(safeWidth, vertical ? 340 : 920)
+            height = vertical ? 88 + Math.min(6, Math.max(1, controller.switcherWindows.count)) * 74 : 220
         } else if (mode === "recordingSelector") {
-            width = Math.min(safeWidth, 480)
-            height = 184
+            width = Math.min(safeWidth, vertical ? 260 : 480)
+            height = vertical ? 300 : 184
         }
+        const stretched = mode === "hover" && fill
         return {
-            width: Math.round(Design.clamp(width, 320, Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
-            height: Math.round(Design.clamp(height, Design.compactBarHeight, Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
-            radius: mode === "compact" ? Design.radiusIslandCompact : Design.radiusIslandExpanded
+            width: Math.round(Design.clamp(width, minimumWidth, stretched && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth))),
+            height: Math.round(Design.clamp(height, minimumHeight, stretched && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight))),
+            radius: Design.radiusIslandExpanded
         }
     }
 
@@ -112,10 +163,16 @@ PanelWindow {
 
     screen: shellScreen
     visible: shellScreen !== null && controller.barVisible && (!fullscreenActive || interactive)
-    anchors.top: true
-    margins.top: Design.compactTopMargin(controller.config.shell) - shadowTopInset
-    implicitWidth: Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
-    implicitHeight: Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
+    anchors.top: anchorTop
+    anchors.bottom: anchorBottom
+    anchors.left: anchorLeft
+    anchors.right: anchorRight
+    margins.top: anchorTop ? (edge === "top" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.bottom: anchorBottom ? (edge === "bottom" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.left: anchorLeft ? (edge === "left" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    margins.right: anchorRight ? (edge === "right" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
+    implicitWidth: fill && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
+    implicitHeight: fill && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
@@ -137,9 +194,8 @@ PanelWindow {
 
     Glass {
         id: morphSurface
-        anchors.top: parent.top
-        anchors.topMargin: window.shadowTopInset
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: window.glassLeft ? (window.edge === "left" ? window.shadowInset : window.alongInset) : window.glassRight ? parent.width - width - (window.edge === "right" ? window.shadowInset : window.alongInset) : Math.round((parent.width - width) / 2)
+        y: window.glassTop ? (window.edge === "top" ? window.shadowInset : window.alongInset) : window.glassBottom ? parent.height - height - (window.edge === "bottom" ? window.shadowInset : window.alongInset) : Math.round((parent.height - height) / 2)
         width: Math.round(window.morphWidth)
         height: Math.round(window.morphHeight)
         radius: window.morphRadius
@@ -172,7 +228,7 @@ PanelWindow {
             id: content
             anchors.fill: parent
             opacity: 1
-            sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "themeSettings" ? themeSettings : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? expanded : compactContent
+            sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "settings" ? settingsPanel : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? (window.vertical ? verticalExpanded : expanded) : (window.vertical ? verticalCompact : compactContent)
             onLoaded: focusTimer.restart()
         }
     }
@@ -264,6 +320,28 @@ PanelWindow {
     }
 
     Component {
+        id: verticalCompact
+
+        VerticalIslandContent {
+            shellScreen: window.shellScreen
+            controller: window.controller
+            theme: window.theme
+            notifications: window.notifications
+        }
+    }
+
+    Component {
+        id: verticalExpanded
+
+        VerticalIslandDetails {
+            shellScreen: window.shellScreen
+            controller: window.controller
+            theme: window.theme
+            notifications: window.notifications
+        }
+    }
+
+    Component {
         id: expanded
 
         Item {
@@ -275,21 +353,31 @@ PanelWindow {
                 anchors.rightMargin: Design.spacingLg
                 spacing: Design.spacingSm
 
-            WorkspaceStrip {
-                Layout.alignment: Qt.AlignVCenter
-                shellScreen: window.shellScreen
-                theme: window.theme
+            Item {
+                Layout.fillWidth: window.fill
+                Layout.preferredWidth: window.fill ? 1 : leftWorkspaces.width
+                Layout.preferredHeight: 60
+
+                WorkspaceStrip {
+                    id: leftWorkspaces
+                    visible: window.barItems.workspaces
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    shellScreen: window.shellScreen
+                    theme: window.theme
+                }
             }
 
             Item {
-                Layout.fillWidth: true
+                Layout.fillWidth: !window.fill
+                Layout.preferredWidth: window.fill ? 410 : -1
                 Layout.minimumWidth: 80
                 Layout.maximumWidth: 410
                 Layout.preferredHeight: 60
                 clip: true
 
                 MediaStrip {
-                    visible: controller.mediaAvailable() && !controller.recording
+                    visible: window.mediaShown && !controller.recording
                     anchors {
                         left: mediaDnd.right
                         right: parent.right
@@ -303,7 +391,7 @@ PanelWindow {
 
                 DndIndicator {
                     id: mediaDnd
-                    visible: controller.mediaAvailable() && !controller.recording && (active || opacity > 0)
+                    visible: window.mediaShown && !controller.recording && (active || opacity > 0)
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     theme: window.theme
@@ -311,7 +399,7 @@ PanelWindow {
                 }
 
                 Row {
-                    visible: !controller.mediaAvailable() && !controller.recording
+                    visible: !window.mediaShown && !controller.recording
                     anchors.centerIn: parent
                     spacing: Design.compactItemSpacing
 
@@ -322,6 +410,8 @@ PanelWindow {
                     }
 
                     Column {
+                        visible: window.barItems.clock
+
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: controller.formattedDate("HH:mm")
@@ -380,12 +470,19 @@ PanelWindow {
                 }
             }
 
+            Item {
+                Layout.fillWidth: window.fill
+                Layout.preferredWidth: window.fill ? 1 : rightGroup.implicitWidth
+                Layout.preferredHeight: 60
+
             RowLayout {
-                Layout.alignment: Qt.AlignVCenter
+                id: rightGroup
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: Design.compactItemSpacing
 
                 CompactBarItem {
-                    visible: controller.weather.temperature !== null
+                    visible: window.barItems.weather && controller.weather.temperature !== null
                     theme: window.theme
                     iconName: controller.weatherIconName(controller.weather.weatherCode)
                     label: Math.round(Design.safeNumber(controller.weather.temperature, 0)) + "°"
@@ -395,6 +492,7 @@ PanelWindow {
                 }
 
                 CompactBarItem {
+                    visible: window.barItems.network
                     theme: window.theme
                     iconName: controller.networkIconName()
                     iconSize: Design.compactConnectivityIconSize
@@ -406,7 +504,7 @@ PanelWindow {
                 }
 
                 CompactBarItem {
-                    visible: controller.system.bluetooth.available
+                    visible: window.barItems.bluetooth && controller.system.bluetooth.available
                     theme: window.theme
                     iconName: controller.bluetoothIconName()
                     iconSize: Design.compactConnectivityIconSize
@@ -418,12 +516,14 @@ PanelWindow {
                 }
 
                 BatteryStatus {
+                    visible: window.barItems.battery && controller.system.battery.available
                     theme: window.theme
                     controller: window.controller
                     showPercentage: window.morphWidth >= 800
                     labelMaximumWidth: 105
                     filled: false
                 }
+            }
             }
             }
         }
@@ -435,9 +535,9 @@ PanelWindow {
     Component { id: control; ControlCenter { controller: window.controller; theme: window.theme; notificationServer: window.notifications } }
     Component { id: network; NetworkPanel { controller: window.controller; theme: window.theme } }
     Component { id: bluetooth; BluetoothPanel { controller: window.controller; theme: window.theme } }
-    Component { id: themeSettings; ThemeSettingsPanel { controller: window.controller; theme: window.theme } }
-    Component { id: power; PowerMenu { controller: window.controller; theme: window.theme } }
+    Component { id: settingsPanel; SettingsPanel { controller: window.controller; theme: window.theme } }
+    Component { id: power; PowerMenu { controller: window.controller; theme: window.theme; vertical: window.vertical } }
     Component { id: emoji; EmojiPicker { controller: window.controller; theme: window.theme } }
-    Component { id: switcher; WindowSwitcher { controller: window.controller; theme: window.theme } }
-    Component { id: recordingSelector; RecordingSelector { controller: window.controller; theme: window.theme } }
+    Component { id: switcher; WindowSwitcher { controller: window.controller; theme: window.theme; vertical: window.vertical } }
+    Component { id: recordingSelector; RecordingSelector { controller: window.controller; theme: window.theme; vertical: window.vertical } }
 }

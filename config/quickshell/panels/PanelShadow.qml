@@ -10,8 +10,14 @@ PanelWindow {
 
     screen: overlay.shellScreen
     visible: overlay.visible
-    anchors.top: true
+    anchors.top: overlay.anchorTop
+    anchors.bottom: overlay.anchorBottom
+    anchors.left: overlay.anchorLeft
+    anchors.right: overlay.anchorRight
     margins.top: overlay.margins.top
+    margins.bottom: overlay.margins.bottom
+    margins.left: overlay.margins.left
+    margins.right: overlay.margins.right
     implicitWidth: overlay.implicitWidth
     implicitHeight: overlay.implicitHeight
     color: "transparent"
@@ -23,8 +29,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     SurfaceShadow {
-        x: Math.round((shadowWindow.width - width) / 2)
-        y: overlay.shadowTopInset
+        x: overlay.surfaceItem.x
+        y: overlay.surfaceItem.y
         width: overlay.morphWidthRounded
         height: overlay.morphHeightRounded
         opacity: overlay.localMode === "compact" ? 0 : 1

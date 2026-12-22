@@ -160,6 +160,9 @@ backup_path "$runtime_root"
 run install -d -o "$target_user" -g "$target_group" "$runtime_root/config" "$runtime_root/scripts"
 run cp -a "$repo_dir/config/." "$runtime_root/config/"
 run cp -a "$repo_dir/scripts/." "$runtime_root/scripts/"
+if ((dry_run == 0)) && installed_version=$(git -c safe.directory='*' -C "$repo_dir" describe --tags --always --dirty 2>/dev/null); then
+  printf '%s\n' "${installed_version#v}" >"$runtime_root/VERSION"
+fi
 if ((dry_run == 0)); then
   chown -R "$target_user:$target_group" "$runtime_root"
   chmod +x "$runtime_root/scripts/hyprism-shell" "$runtime_root/scripts/wallpaper" "$runtime_root"/scripts/theme/*.py "$runtime_root"/scripts/system/*

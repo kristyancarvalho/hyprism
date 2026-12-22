@@ -51,6 +51,7 @@ ShellRoot {
             shell: Object.assign({}, defaults, incoming, {
                 surfaceOpacity: Number.isFinite(opacity) && opacity >= .5 && opacity <= 1 ? opacity : defaults.surfaceOpacity,
                 cornerRadiusPreset: Number.isInteger(radius) && radius >= 0 && radius <= 3 ? radius : defaults.cornerRadiusPreset,
+                bar: controller.barFromShell(incoming),
                 widgets: controller.mergedWidgetConfig(incoming.widgets || {})
             })
         })
@@ -70,6 +71,13 @@ ShellRoot {
         const parsed = JSON.parse(raw)
         if (!parsed || !Array.isArray(parsed.cornerRadius)) throw new Error("invalid theme presets")
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
+        const barLengths = Array.isArray(parsed.barLength) ? parsed.barLength.map(preset => Number(preset.length)) : []
+        const barThicknesses = Array.isArray(parsed.barThickness) ? parsed.barThickness.map(preset => Number(preset.thickness)) : []
+        const validBarSizes = values => values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value > 0)
+        if (validBarSizes(barLengths) && validBarSizes(barThicknesses)) {
+            Design.barLengths = barLengths
+            Design.barThicknesses = barThicknesses
+        }
     }
 
     function applyCatalog(raw: string): void {

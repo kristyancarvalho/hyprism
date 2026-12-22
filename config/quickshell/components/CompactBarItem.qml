@@ -10,6 +10,7 @@ Rectangle {
     property bool active: false
     property bool selected: false
     property bool iconOnly: false
+    property bool leading: false
     property bool filled: true
     property bool clickable: false
     property int iconSize: Design.compactIconSize
@@ -27,7 +28,8 @@ Rectangle {
 
     Row {
         id: content
-        anchors.centerIn: parent
+        x: item.leading ? item.horizontalPadding : Math.round((item.width - width) / 2)
+        y: Math.round((item.height - height) / 2)
         height: Design.compactItemHeight
         spacing: item.iconOnly || !item.label || !item.iconName ? 0 : Design.compactItemSpacing
 

@@ -12,7 +12,7 @@ Item {
     property string targetScreenName: ""
     property string osdKind: ""
     property string osdValue: ""
-    readonly property var hubSurfaceModes: ["control", "network", "bluetooth", "themeSettings"]
+    readonly property var hubSurfaceModes: ["control", "network", "bluetooth", "settings"]
     readonly property bool hubSurfaceOpen: hubSurfaceModes.indexOf(mode) >= 0
     property bool floatingSurfacesSuppressed: false
     property bool sessionLocked: false
@@ -70,6 +70,12 @@ Item {
     }
     readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 1
     readonly property int blurPreset: config.shell ? config.shell.blurPreset : 2
+    readonly property var bar: Design.barConfig(config.shell)
+    readonly property string barEdge: bar.edge
+    readonly property string barAlign: bar.align
+    readonly property bool barFill: bar.fill
+    readonly property var barItems: bar.items
+    readonly property bool barVertical: barEdge === "left" || barEdge === "right"
     readonly property var normalLayouts: ["scrolling", "dwindle"]
     readonly property string normalLayout: config.hyprland && config.hyprland.layout === "scrolling" ? "scrolling" : "dwindle"
     readonly property date currentTime: systemClock.date
@@ -114,7 +120,7 @@ Item {
     property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 1, blurPreset: 2, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
     property string rootDir: Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../.."
     readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
-    readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "themeSettings", "power", "emoji", "switcher", "recordingSelector"]
+    readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
 
     ListModel { id: switcherWindowModel }
 
@@ -130,6 +136,7 @@ Item {
             blurPreset: 2,
             animationFast: Design.animationFast,
             animationNormal: Design.animationMorph,
+            bar: Design.barConfig(null),
             widgetLayout: { side: "right", position: "legacy" },
             widgets: mergedWidgetConfig({})
         }
@@ -156,6 +163,26 @@ Item {
         const value = widgets[name]
         if (typeof value === "boolean") return { enabled: value }
         return value && typeof value === "object" ? value : { enabled: false }
+    }
+
+    readonly property var widgetNames: Object.keys(widgetDefaults)
+    readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))
+
+    function updateWidgets(names, enabled) {
+        const widgets = Object.assign({}, mergedWidgetConfig(config.shell.widgets))
+        for (let index = 0; index < names.length; index++) widgets[names[index]] = Object.assign({}, widgets[names[index]], { enabled: enabled })
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { widgets: widgets }) })
+    }
+
+    function setWidgetEnabled(name, enabled) {
+        if (widgetNames.indexOf(name) < 0 || widgetEnabled(name) === enabled) return
+        updateWidgets([name], enabled)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", name])
+    }
+
+    function setAllWidgets(enabled) {
+        updateWidgets(widgetNames, enabled)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", "--all"])
     }
 
     function widgetEnabled(name) {
@@ -213,8 +240,9 @@ Item {
     }
     function openNetwork(screenName) { openPanel("network", screenName) }
     function openBluetooth(screenName) { openPanel("bluetooth", screenName) }
-    function openThemeSettings(screenName) { openPanel("themeSettings", screenName) }
-    function openThemeSchedule(screenName) { openThemeSettings(screenName) }
+    function openSettings(screenName) { openPanel("settings", screenName) }
+    function openThemeSettings(screenName) { openSettings(screenName) }
+    function openThemeSchedule(screenName) { openSettings(screenName) }
     function openPowerMenu(screenName) { openPanel("power", screenName) }
     function openEmojiPicker(screenName) { openPanel("emoji", screenName) }
     function openRecording(screenName) { openPanel("recordingSelector", screenName) }
@@ -379,8 +407,62 @@ Item {
         run([rootDir + "/scripts/hyprism-shell", "layout", "set", layout])
     }
 
-    function resetThemeSettings() {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "reset"])
+    function barFromShell(incomingShell) {
+        const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
+        const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
+        return Design.barConfig({ bar: stored })
+    }
+
+    function barCommand(parts) {
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "bar"].concat(parts))
+    }
+
+    function updateBar(change) {
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { bar: Object.assign({}, bar, change) }) })
+    }
+
+    function setBarEdge(edge) {
+        if (Design.barEdges.indexOf(edge) < 0 || edge === bar.edge) return
+        updateBar({ edge: edge })
+        barCommand(["edge", "set", edge])
+    }
+
+    function setBarAlign(align) {
+        if (Design.barAlignments.indexOf(align) < 0 || align === bar.align) return
+        updateBar({ align: align })
+        barCommand(["align", "set", align])
+    }
+
+    function setBarFill(enabled) {
+        if (enabled === bar.fill) return
+        updateBar({ fill: enabled })
+        barCommand(["fill", "set", enabled ? "on" : "off"])
+    }
+
+    function setBarLength(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === bar.lengthPreset) return
+        updateBar({ lengthPreset: preset })
+        barCommand(["length", "set", String(preset)])
+    }
+
+    function setBarThickness(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === bar.thicknessPreset) return
+        updateBar({ thicknessPreset: preset })
+        barCommand(["thickness", "set", String(preset)])
+    }
+
+    function setBarItem(name, enabled) {
+        if (Design.barItemNames.indexOf(name) < 0 || bar.items[name] === enabled) return
+        updateBar({ items: Object.assign({}, bar.items, { [name]: enabled }) })
+        barCommand(["item", "set", name, enabled ? "on" : "off"])
+    }
+
+    function resetAllSettings() {
+        updateBar(Design.barConfig(null))
+        updateWidgets(widgetNames, true)
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "reset"])
     }
 
     function powerSaverCommand(action) {
@@ -847,6 +929,10 @@ Item {
 
     function mediaAvailable() {
         return mediaPlayer !== null && Design.safeText(mediaPlayer.trackTitle, "").length > 0
+    }
+
+    function mediaPlaying() {
+        return mediaAvailable() && mediaPlayer.isPlaying === true
     }
 
     function mediaTitle() {

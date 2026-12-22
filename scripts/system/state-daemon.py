@@ -122,11 +122,22 @@ def bluetooth():
     return {"available": True, "powered": "Powered: yes" in show, "connected": any(device["connected"] for device in devices), "devices": devices}
 
 
+def scope(path):
+    try:
+        return (path / "scope").read_text().strip()
+    except OSError:
+        return ""
+
+
 def battery():
-    for path in pathlib.Path("/sys/class/power_supply").glob("*"):
+    supplies = pathlib.Path(os.environ.get("HYPRISM_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
+    for path in sorted(supplies.glob("*")):
         try:
-            if (path / "type").read_text().strip() == "Battery":
-                return {"available": True, "percent": int((path / "capacity").read_text()), "status": (path / "status").read_text().strip()}
+            if (path / "type").read_text().strip() != "Battery":
+                continue
+            if scope(path) == "Device":
+                continue
+            return {"available": True, "percent": int((path / "capacity").read_text()), "status": (path / "status").read_text().strip()}
         except (OSError, ValueError):
             pass
     return {"available": False, "percent": 0, "status": ""}
@@ -200,40 +211,41 @@ def temperature():
     return {"available": bool(values), "celsius": round(max(values), 1) if values else 0}
 
 
-tick = 0
-preferred_interface = sys.argv[1] if len(sys.argv) > 1 else "auto"
-power_saver = "--power-saver" in sys.argv[2:]
-interval = 3 if power_saver else 1
-probe_ticks = 1 if power_saver else 3
-slow_ticks = 2 if power_saver else 5
-while True:
-    if tick % probe_ticks == 0:
-        cached["audio"] = volume()
-        cached["microphone"] = volume("@DEFAULT_AUDIO_SOURCE@")
-        cached["networkIdentity"] = network_identity(preferred_interface)
-        cached["battery"] = battery()
-        cached["brightness"] = brightness()
-        cached["nightMode"] = night_mode()
-        cached["powerProfile"] = power_profile()
-        if not power_saver:
-            cached["gpu"] = gpu()
-    if tick % slow_ticks == 0:
-        cached["bluetooth"] = bluetooth()
-        cached["temperature"] = temperature()
-    state = {
-        "audio": cached.get("audio", {"available": False, "percent": 0, "muted": False}),
-        "microphone": cached.get("microphone", {"available": False, "percent": 0, "muted": False}),
-        "network": network_rates(cached.get("networkIdentity", {})),
-        "bluetooth": cached.get("bluetooth", {"available": False, "powered": False, "connected": False, "devices": []}),
-        "battery": cached.get("battery", {"available": False, "percent": 0, "status": ""}),
-        "brightness": cached.get("brightness", {"available": False, "percent": 0}),
-        "nightMode": cached.get("nightMode", {"available": False, "enabled": False}),
-        "powerProfile": cached.get("powerProfile", {"available": False, "mode": ""}),
-        "memory": memory(),
-        "cpu": cpu(),
-        "gpu": cached.get("gpu", {"available": False, "percent": 0}),
-        "temperature": cached.get("temperature", {"available": False, "celsius": 0}),
-    }
-    print(json.dumps(state), flush=True)
-    tick += 1
-    time.sleep(interval)
+if __name__ == "__main__":
+    tick = 0
+    preferred_interface = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    power_saver = "--power-saver" in sys.argv[2:]
+    interval = 3 if power_saver else 1
+    probe_ticks = 1 if power_saver else 3
+    slow_ticks = 2 if power_saver else 5
+    while True:
+        if tick % probe_ticks == 0:
+            cached["audio"] = volume()
+            cached["microphone"] = volume("@DEFAULT_AUDIO_SOURCE@")
+            cached["networkIdentity"] = network_identity(preferred_interface)
+            cached["battery"] = battery()
+            cached["brightness"] = brightness()
+            cached["nightMode"] = night_mode()
+            cached["powerProfile"] = power_profile()
+            if not power_saver:
+                cached["gpu"] = gpu()
+        if tick % slow_ticks == 0:
+            cached["bluetooth"] = bluetooth()
+            cached["temperature"] = temperature()
+        state = {
+            "audio": cached.get("audio", {"available": False, "percent": 0, "muted": False}),
+            "microphone": cached.get("microphone", {"available": False, "percent": 0, "muted": False}),
+            "network": network_rates(cached.get("networkIdentity", {})),
+            "bluetooth": cached.get("bluetooth", {"available": False, "powered": False, "connected": False, "devices": []}),
+            "battery": cached.get("battery", {"available": False, "percent": 0, "status": ""}),
+            "brightness": cached.get("brightness", {"available": False, "percent": 0}),
+            "nightMode": cached.get("nightMode", {"available": False, "enabled": False}),
+            "powerProfile": cached.get("powerProfile", {"available": False, "mode": ""}),
+            "memory": memory(),
+            "cpu": cpu(),
+            "gpu": cached.get("gpu", {"available": False, "percent": 0}),
+            "temperature": cached.get("temperature", {"available": False, "celsius": 0}),
+        }
+        print(json.dumps(state), flush=True)
+        tick += 1
+        time.sleep(interval)

@@ -7,6 +7,7 @@ Item {
     id: panel
     required property var controller
     required property var theme
+    property bool vertical: false
     focus: true
 
     Keys.onPressed: event => {
@@ -61,13 +62,13 @@ Item {
             id: windows
             width: parent.width
             height: parent.height - 30
-            orientation: ListView.Horizontal
+            orientation: panel.vertical ? ListView.Vertical : ListView.Horizontal
             spacing: 10
             clip: true
             model: controller.switcherWindows
             currentIndex: controller.switcherIndex
-            preferredHighlightBegin: width * .34
-            preferredHighlightEnd: width * .66
+            preferredHighlightBegin: (panel.vertical ? height : width) * .34
+            preferredHighlightEnd: (panel.vertical ? height : width) * .66
             highlightRangeMode: ListView.ApplyRange
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
@@ -86,8 +87,8 @@ Item {
                 required property string title
                 required property bool minimized
                 property bool selected: controller.switcherIndex === index
-                width: Math.max(148, Math.min(180, (ListView.view.width - 30) / Math.min(4, Math.max(1, ListView.view.count))))
-                height: ListView.view.height
+                width: panel.vertical ? ListView.view.width : Math.max(148, Math.min(180, (ListView.view.width - 30) / Math.min(4, Math.max(1, ListView.view.count))))
+                height: panel.vertical ? 64 : ListView.view.height
                 z: 2
 
                 DelegateSurface {
@@ -98,13 +99,15 @@ Item {
                     cornerRadius: Design.radiusMd
                 }
 
-                Column {
+                GridLayout {
                     anchors.fill: parent
                     anchors.margins: 12
-                    spacing: 7
+                    columns: panel.vertical ? 2 : 1
+                    rowSpacing: 7
+                    columnSpacing: 12
 
                     ShellIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
+                        Layout.alignment: panel.vertical ? Qt.AlignVCenter : Qt.AlignHCenter
                         name: icon
                         fallback: "application-x-executable"
                         iconSize: 38
@@ -112,27 +115,33 @@ Item {
                         frameColor: panel.theme.colors.surface
                     }
 
-                    Text {
-                        width: parent.width
-                        text: applicationName
-                        color: panel.theme.colors.foreground
-                        font.family: Design.fontFamily
-                        font.pixelSize: Design.fontSizeSm
-                        font.weight: Design.fontWeightSemibold
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                    }
+                    Column {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 4
 
-                    Text {
-                        width: parent.width
-                        text: Design.safeText(title, minimized ? I18n.tr("common.minimizedWindow") : I18n.tr("common.unknownTitle"))
-                        color: panel.theme.colors.mutedForeground
-                        font.family: Design.fontFamily
-                        font.pixelSize: Design.fontSizeXs
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        maximumLineCount: 2
-                        wrapMode: Text.Wrap
+                        Text {
+                            width: parent.width
+                            text: applicationName
+                            color: panel.theme.colors.foreground
+                            font.family: Design.fontFamily
+                            font.pixelSize: Design.fontSizeSm
+                            font.weight: Design.fontWeightSemibold
+                            horizontalAlignment: panel.vertical ? Text.AlignLeft : Text.AlignHCenter
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: Design.safeText(title, minimized ? I18n.tr("common.minimizedWindow") : I18n.tr("common.unknownTitle"))
+                            color: panel.theme.colors.mutedForeground
+                            font.family: Design.fontFamily
+                            font.pixelSize: Design.fontSizeXs
+                            horizontalAlignment: panel.vertical ? Text.AlignLeft : Text.AlignHCenter
+                            elide: Text.ElideRight
+                            maximumLineCount: panel.vertical ? 1 : 2
+                            wrapMode: panel.vertical ? Text.NoWrap : Text.Wrap
+                        }
                     }
                 }
 

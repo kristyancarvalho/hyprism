@@ -9,12 +9,14 @@ Rectangle {
     property var options: []
     property int value: 0
     property bool selectionReady: false
+    property bool inline: false
+    readonly property real labelColumn: 168
     signal changed(int value)
 
-    implicitHeight: 76
+    implicitHeight: inline ? 52 : 76
     activeFocusOnTab: true
     radius: Design.radiusSm
-    color: theme.colors.surfaceVariant
+    color: inline ? "transparent" : theme.colors.surfaceVariant
     Component.onCompleted: Qt.callLater(() => choice.selectionReady = true)
 
     Keys.onPressed: event => {
@@ -29,24 +31,16 @@ Rectangle {
     }
 
     StatusIcon {
-        anchors {
-            left: parent.left
-            leftMargin: Design.spacingMd
-            top: parent.top
-            topMargin: Design.spacingSm
-        }
+        x: Design.spacingMd
+        y: choice.inline ? Math.round((choice.height - height) / 2) : Design.spacingSm
         name: choice.iconName
         iconSize: Design.iconSm
         color: choice.theme.colors.foreground
     }
 
     Text {
-        anchors {
-            left: parent.left
-            leftMargin: 40
-            top: parent.top
-            topMargin: Design.spacingSm
-        }
+        x: 40
+        y: choice.inline ? Math.round((choice.height - height) / 2) : Design.spacingSm
         text: choice.label
         color: choice.theme.colors.foreground
         font.family: Design.fontFamily
@@ -56,12 +50,9 @@ Rectangle {
 
     Rectangle {
         id: group
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-            margins: Design.spacingSm
-        }
+        x: choice.inline ? choice.labelColumn : Design.spacingSm
+        y: choice.inline ? Math.round((choice.height - height) / 2) : choice.height - height - Design.spacingSm
+        width: choice.width - x - Design.spacingSm
         height: 34
         radius: Design.radiusSmall
         color: choice.theme.colors.surfaceElevated

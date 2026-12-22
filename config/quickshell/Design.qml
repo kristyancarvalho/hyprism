@@ -41,6 +41,13 @@ QtObject {
     property int cornerRadiusPreset: 1
     property real shellSurfaceOpacity: .9
     property var radiusScales: []
+    property var barLengths: [520, 620, 740, 860]
+    property var barThicknesses: [36, 44, 52, 60]
+    readonly property var barEdges: ["top", "bottom", "left", "right"]
+    readonly property var barAlignments: ["start", "center", "end"]
+    readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
+    readonly property int barExpandedThickness: 240
+    readonly property int barPresetLevels: 4
     readonly property real radiusScale: radiusScales[cornerRadiusPreset] || 1
     readonly property int radiusSmall: Math.max(2, Math.round(6 * radiusScale))
     readonly property int radiusDefault: Math.max(3, Math.round(9 * radiusScale))
@@ -186,7 +193,19 @@ QtObject {
         processes: "󰧑",
         calendar: "󰃭",
         recordRegion: "󰩭",
-        recordMonitor: "󰍹"
+        recordMonitor: "󰍹",
+        dockTop: "󱔓",
+        alignCenter: "󰉠",
+        expandHorizontal: "󰡎",
+        expandVertical: "󰡏",
+        fullscreen: "󰊓",
+        apps: "󰀻",
+        widgets: "󰜬",
+        clockOutline: "󰅐",
+        opacity: "󰗌",
+        blur: "󰂵",
+        roundedCorner: "󰘇",
+        tune: "󰘮"
     })
 
     function icon(name) {
@@ -241,6 +260,85 @@ QtObject {
         return value === 1 ? I18n.tr("notifications.savedOne") : I18n.tr("notifications.savedMany", { count: value })
     }
 
+    function barPreset(value, fallback) {
+        return Number.isInteger(value) && value >= 0 && value < barPresetLevels ? value : fallback
+    }
+
+    function barConfig(shellConfig) {
+        const stored = shellConfig && shellConfig.bar && typeof shellConfig.bar === "object" ? shellConfig.bar : {}
+        const storedItems = stored.items && typeof stored.items === "object" ? stored.items : {}
+        const items = {}
+        for (let index = 0; index < barItemNames.length; index++) items[barItemNames[index]] = storedItems[barItemNames[index]] !== false
+        return {
+            edge: barEdges.indexOf(stored.edge) >= 0 ? stored.edge : "top",
+            align: barAlignments.indexOf(stored.align) >= 0 ? stored.align : "center",
+            fill: stored.fill === true,
+            lengthPreset: barPreset(stored.lengthPreset, 1),
+            thicknessPreset: barPreset(stored.thicknessPreset, 1),
+            items: items
+        }
+    }
+
+    function nearestPreset(values, target) {
+        let closest = 0
+        for (let index = 1; index < values.length; index++) {
+            if (Math.abs(values[index] - target) < Math.abs(values[closest] - target)) closest = index
+        }
+        return closest
+    }
+
+    function barFromLegacy(shellConfig) {
+        const source = shellConfig || {}
+        const width = Number(source.islandWidth)
+        const height = Number(source.compactHeight)
+        return {
+            lengthPreset: Number.isFinite(width) ? nearestPreset(barLengths, clamp(width, compactWidthMin, compactWidthMax)) : 1,
+            thicknessPreset: Number.isFinite(height) ? nearestPreset(barThicknesses, Math.max(compactBarHeight, height)) : 1
+        }
+    }
+
+    function barVertical(shellConfig) {
+        const edge = barConfig(shellConfig).edge
+        return edge === "left" || edge === "right"
+    }
+
+    function barThickness(shellConfig) {
+        return barThicknesses[barConfig(shellConfig).thicknessPreset]
+    }
+
+    function barLength(shellConfig, screenLength) {
+        const bar = barConfig(shellConfig)
+        const available = Math.max(320, safeNumber(screenLength, 1024))
+        return bar.fill ? available : Math.min(available - 32, barLengths[bar.lengthPreset])
+    }
+
+    function barMargin(shellConfig) {
+        return barConfig(shellConfig).fill ? 0 : compactTopMargin(shellConfig)
+    }
+
+    function barReserved(shellConfig) {
+        return barMargin(shellConfig) + barThickness(shellConfig) + compactGap(shellConfig)
+    }
+
+    function barInsets(shellConfig) {
+        const edge = barConfig(shellConfig).edge
+        const reserved = barReserved(shellConfig)
+        return {
+            top: edge === "top" ? reserved : 0,
+            bottom: edge === "bottom" ? reserved : 0,
+            left: edge === "left" ? reserved : 0,
+            right: edge === "right" ? reserved : 0
+        }
+    }
+
+    function barRadius(shellConfig) {
+        return barConfig(shellConfig).fill ? 0 : radiusIslandCompact
+    }
+
+    function barItemHeight(thickness) {
+        return Math.min(compactItemHeight, Math.max(20, safeNumber(thickness, compactBarHeight) - 10))
+    }
+
     function compactTopMargin(shellConfig) {
         return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.topMargin : shellTopMargin, shellTopMargin)))
     }
@@ -255,10 +353,6 @@ QtObject {
 
     function compactRadiusFor(shellConfig) {
         return radiusDefault
-    }
-
-    function compactReservedHeight(shellConfig) {
-        return compactTopMargin(shellConfig) + compactHeight(shellConfig) + compactGap(shellConfig)
     }
 
     function compactWidth(shellConfig, availableWidth) {

@@ -33,6 +33,22 @@
     "blurPreset": 2,
     "animationFast": 110,
     "animationNormal": 150,
+    "bar": {
+      "edge": "top",
+      "align": "center",
+      "fill": false,
+      "lengthPreset": 1,
+      "thicknessPreset": 1,
+      "items": {
+        "workspaces": true,
+        "media": true,
+        "clock": true,
+        "weather": true,
+        "network": true,
+        "bluetooth": true,
+        "battery": true
+      }
+    },
     "widgetLayout": { "position": "center", "side": "right" },
     "widgets": {
       "clock": { "enabled": true },
