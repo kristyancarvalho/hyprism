@@ -29,7 +29,7 @@ icon: terminal
 | `theme sync` | Apply the saved compositor appearance to the running Hyprland |
 | `theme reset` | Restore every theme setting to its default |
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
-| `--version`, `-V` | Print the installed Hyprism version |
+| `--version`, `-V`, `-v` | Print the installed Hyprism version |
 | `settings reset` | Restore the theme, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
 | `bar get\|reset` | Print or restore the bar configuration |
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |

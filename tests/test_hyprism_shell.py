@@ -398,7 +398,7 @@ elif name == "satty":
         runtime.mkdir()
         (runtime / "VERSION").write_text("1.2.3\n", encoding="utf-8")
         self.environment["HYPRISM_ROOT"] = str(runtime)
-        for flag in ("--version", "-V"):
+        for flag in ("--version", "-V", "-v"):
             with self.subTest(flag=flag):
                 result = self.run_cli(flag)
                 self.assertEqual(result.returncode, 0, result.stderr)

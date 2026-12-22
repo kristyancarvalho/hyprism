@@ -1438,7 +1438,7 @@ def add_widget_target(parser):
 
 def parser():
     result = argparse.ArgumentParser(prog="hyprism-shell", description="Configure and control Hyprism")
-    result.add_argument("-V", "--version", action=VersionAction, help="print the installed Hyprism version and exit")
+    result.add_argument("-v", "-V", "--version", action=VersionAction, help="print the installed Hyprism version and exit")
     commands = result.add_subparsers(dest="command", required=True)
 
     initialize = commands.add_parser("init", help="initialize user configuration for a packaged installation")
