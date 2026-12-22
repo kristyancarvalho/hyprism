@@ -243,16 +243,15 @@ Item {
                     onClicked: panel.notificationServer.toggleDoNotDisturb()
                 }
 
-                SplitActionButton {
+                ActionButton {
                     id: themeAction
                     width: (parent.width - 8) / 2
                     theme: panel.theme
                     label: I18n.tr("hub.lightTheme")
                     iconName: "lightTheme"
                     active: controller.lightTheme
-                    onFocusEntered: panel.selectedAction = 5
-                    onPrimaryClicked: controller.toggleLightTheme()
-                    onDetailClicked: controller.openSettings(controller.targetScreenName)
+                    onActiveFocusChanged: if (activeFocus) panel.selectedAction = 5
+                    onClicked: controller.toggleLightTheme()
                 }
             }
 
