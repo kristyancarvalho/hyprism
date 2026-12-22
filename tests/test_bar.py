@@ -143,6 +143,16 @@ class BarConfigurationTests(unittest.TestCase):
         self.assertEqual(state["items"], {name: False for name in ITEMS})
         self.assertEqual((state["edge"], state["lengthPreset"]), ("right", 3))
 
+    def test_bar_and_widget_changes_share_one_lock(self):
+        commands = [[str(CLI), "bar", "item", "set", name, "off"] for name in ITEMS[:4]]
+        commands += [[str(CLI), "widgets", "disable", name] for name in ("clock", "weather", "media", "system")]
+        processes = [subprocess.Popen(command, env=self.environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for command in commands]
+        for process in processes:
+            self.assertEqual(process.wait(), 0)
+        config = self.read()["shell"]
+        self.assertEqual([config["bar"]["items"][name] for name in ITEMS[:4]], [False] * 4)
+        self.assertEqual([config["widgets"][name]["enabled"] for name in ("clock", "weather", "media", "system")], [False] * 4)
+
     def test_bar_panel_is_reachable_from_the_cli(self):
         result = subprocess.run([str(CLI), "open", "--help"], env=self.environment, text=True, capture_output=True, check=False)
         self.assertIn("settings", result.stdout)

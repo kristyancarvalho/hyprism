@@ -364,6 +364,11 @@ def widget_enabled(config, name):
 
 
 def widgets_command(args):
+    with config_lock():
+        return apply_widgets_command(args)
+
+
+def apply_widgets_command(args):
     config = configuration()
     if args.widget_command == "list":
         for name in WIDGETS:
@@ -796,8 +801,8 @@ def save_bar(config, state):
 
 
 @contextlib.contextmanager
-def bar_lock():
-    path = hyprland_appearance().cache_dir() / "state/bar.lock"
+def config_lock():
+    path = hyprland_appearance().cache_dir() / "state/config.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
@@ -808,7 +813,7 @@ def bar_lock():
 
 
 def bar_command(args):
-    with bar_lock():
+    with config_lock():
         return apply_bar_command(args)
 
 
