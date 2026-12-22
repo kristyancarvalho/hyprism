@@ -100,6 +100,7 @@
   },
   "hub": {
     "power": "Energia",
+    "settings": "Configurações",
     "notifications": "Notificações",
     "doNotDisturb": "Não perturbe",
     "lightTheme": "Tema claro",
