@@ -393,6 +393,34 @@ elif name == "satty":
         self.assertEqual(updated["shell"]["widgets"]["tasks"]["limit"], 7)
         self.assertEqual(updated["weather"]["location"], "Preserve Me")
 
+    def test_version_flag_prefers_the_version_recorded_by_the_package(self):
+        runtime = Path(self.temporary.name) / "packaged"
+        runtime.mkdir()
+        (runtime / "VERSION").write_text("1.2.3\n", encoding="utf-8")
+        self.environment["HYPRISM_ROOT"] = str(runtime)
+        for flag in ("--version", "-V"):
+            with self.subTest(flag=flag):
+                result = self.run_cli(flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "hyprism-shell 1.2.3\n")
+
+    def test_version_flag_describes_a_git_checkout_without_a_recorded_version(self):
+        result = self.run_cli("--version")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"^hyprism-shell (\d+\.\d+\.\d+\S*|[0-9a-f]{7,}\S*)\n$")
+        self.assertNotIn("unknown", result.stdout)
+
+    def test_version_flag_reports_unknown_outside_a_checkout_or_package(self):
+        empty = Path(self.temporary.name) / "bare"
+        (empty / "scripts").mkdir(parents=True)
+        copied = empty / "scripts/hyprism-shell"
+        copied.write_text((ROOT / "scripts/hyprism-shell").read_text(encoding="utf-8"), encoding="utf-8")
+        copied.chmod(0o755)
+        self.environment["HYPRISM_ROOT"] = str(empty)
+        result = subprocess.run([str(copied), "--version"], env=self.environment, text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "hyprism-shell unknown\n")
+
     def use_fake_hyprctl(self):
         directory = Path(self.temporary.name) / "hyprctl-bin"
         directory.mkdir(exist_ok=True)

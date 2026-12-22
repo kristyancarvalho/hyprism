@@ -133,6 +133,9 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("git+${url}.git#branch=main", vcs)
         self.assertIn("provides=(\"hyprism-shell=${pkgver}\")", vcs)
         self.assertIn("conflicts=('hyprism-shell')", vcs)
+        record = "printf '%s\\n' \"$pkgver\" >\"$pkgdir/usr/share/hyprism/VERSION\""
+        self.assertIn(record, stable)
+        self.assertIn(record, vcs)
 
     def test_aur_workflows_prepare_git_before_checkout(self):
         for workflow_name in ("aur-stable.yml", "aur-git.yml"):

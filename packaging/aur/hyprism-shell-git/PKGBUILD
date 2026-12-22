@@ -91,4 +91,5 @@ pkgver() {
 package() {
   cd hyprism
   make install-system PREFIX=/usr DESTDIR="$pkgdir" PACKAGE_NAME="$pkgname"
+  printf '%s\n' "$pkgver" >"$pkgdir/usr/share/hyprism/VERSION"
 }

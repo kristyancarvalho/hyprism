@@ -54,6 +54,34 @@ SYSTEMD_UNIT_SUFFIXES = (
 )
 
 
+def cli_version():
+    try:
+        value = (root_dir() / "VERSION").read_text(encoding="utf-8").strip()
+    except (OSError, SystemExit):
+        value = ""
+    if value:
+        return value
+    source = Path(__file__).resolve().parent.parent
+    if (source / ".git").exists():
+        described = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", str(source), "describe", "--tags", "--always", "--dirty"],
+            capture_output=True, text=True, check=False,
+        )
+        value = described.stdout.strip()
+        if described.returncode == 0 and value:
+            return value[1:] if value.startswith("v") else value
+    return "unknown"
+
+
+class VersionAction(argparse.Action):
+    def __init__(self, option_strings, dest=argparse.SUPPRESS, default=argparse.SUPPRESS, help=None):
+        super().__init__(option_strings, dest=dest, default=default, nargs=0, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(f"hyprism-shell {cli_version()}")
+        parser.exit()
+
+
 def keyboard_backend():
     path = root_dir() / "scripts/system/keyboard_backend.py"
     specification = importlib.util.spec_from_file_location("hyprism_keyboard_backend", path)
@@ -1410,6 +1438,7 @@ def add_widget_target(parser):
 
 def parser():
     result = argparse.ArgumentParser(prog="hyprism-shell", description="Configure and control Hyprism")
+    result.add_argument("-V", "--version", action=VersionAction, help="print the installed Hyprism version and exit")
     commands = result.add_subparsers(dest="command", required=True)
 
     initialize = commands.add_parser("init", help="initialize user configuration for a packaged installation")
