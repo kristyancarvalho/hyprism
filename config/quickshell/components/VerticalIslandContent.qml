@@ -7,14 +7,12 @@ Item {
     required property var controller
     required property var theme
     required property var notifications
-    property bool expanded: false
     readonly property var items: controller.barItems
     readonly property int sidePadding: Design.spacingSm
     readonly property int rowWidth: width - sidePadding * 2
     readonly property int itemSpacing: Design.compactItemSpacing
 
     Column {
-        id: topGroup
         anchors.top: parent.top
         anchors.topMargin: Design.spacingMd
         anchors.horizontalCenter: parent.horizontalCenter
@@ -23,28 +21,24 @@ Item {
 
         WorkspaceStrip {
             visible: bar.items.workspaces
-            x: bar.expanded ? Design.compactPlainPadding : Math.round((parent.width - width) / 2)
+            x: Math.round((parent.width - width) / 2)
             shellScreen: bar.shellScreen
             theme: bar.theme
-            vertical: !bar.expanded
+            vertical: true
         }
 
         CompactBarItem {
-            visible: bar.items.media && bar.controller.mediaAvailable()
+            visible: bar.items.media && bar.controller.mediaPlaying()
             width: parent.width
             theme: bar.theme
             iconName: "media"
-            label: bar.controller.mediaArtist() + " — " + bar.controller.mediaTitle()
-            iconOnly: !bar.expanded
-            leading: bar.expanded
-            labelMaximumWidth: Math.max(0, width - Design.compactIconSize - Design.compactItemSpacing - horizontalPadding * 2)
+            iconOnly: true
             filled: false
             horizontalPadding: Design.compactPlainPadding
         }
     }
 
     Column {
-        id: centerGroup
         anchors.centerIn: parent
         width: bar.rowWidth
         spacing: bar.itemSpacing
@@ -76,24 +70,22 @@ Item {
 
             Text {
                 width: parent.width
-                text: bar.expanded ? bar.controller.formattedDate("HH:mm") : bar.controller.formattedDate("HH")
+                text: bar.controller.formattedDate("HH")
                 color: bar.theme.colors.foreground
                 font.family: Design.fontFamily
-                font.pixelSize: bar.expanded ? Design.fontSizeLg : Design.compactTextSize
+                font.pixelSize: Design.compactTextSize
                 font.weight: Design.fontWeightSemibold
-                horizontalAlignment: bar.expanded ? Text.AlignLeft : Text.AlignHCenter
-                leftPadding: bar.expanded ? Design.compactPlainPadding : 0
+                horizontalAlignment: Text.AlignHCenter
             }
 
             Text {
                 width: parent.width
-                text: bar.expanded ? bar.controller.formattedDate("ddd, dd MMM") : bar.controller.formattedDate("mm")
-                color: bar.expanded ? bar.theme.colors.mutedForeground : bar.theme.colors.foreground
+                text: bar.controller.formattedDate("mm")
+                color: bar.theme.colors.foreground
                 font.family: Design.fontFamily
-                font.pixelSize: bar.expanded ? Design.fontSizeXs : Design.compactTextSize
-                font.weight: bar.expanded ? Design.fontWeightMedium : Design.fontWeightSemibold
-                horizontalAlignment: bar.expanded ? Text.AlignLeft : Text.AlignHCenter
-                leftPadding: bar.expanded ? Design.compactPlainPadding : 0
+                font.pixelSize: Design.compactTextSize
+                font.weight: Design.fontWeightSemibold
+                horizontalAlignment: Text.AlignHCenter
             }
         }
 
@@ -102,16 +94,13 @@ Item {
             width: parent.width
             theme: bar.theme
             iconName: bar.controller.weatherIconName(bar.controller.weather.weatherCode)
-            label: Math.round(Design.safeNumber(bar.controller.weather.temperature, 0)) + "°"
-            iconOnly: !bar.expanded
-            leading: bar.expanded
+            iconOnly: true
             filled: false
             horizontalPadding: Design.compactPlainPadding
         }
     }
 
     Column {
-        id: bottomGroup
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Design.spacingMd
         anchors.horizontalCenter: parent.horizontalCenter
@@ -124,11 +113,7 @@ Item {
             theme: bar.theme
             iconName: bar.controller.networkIconName()
             iconSize: Design.compactConnectivityIconSize
-            labelSize: Design.compactConnectivityTextSize
-            label: bar.controller.networkLabel()
-            iconOnly: !bar.expanded
-            leading: bar.expanded
-            labelMaximumWidth: Math.max(0, width - Design.compactConnectivityIconSize - Design.compactItemSpacing - horizontalPadding * 2)
+            iconOnly: true
             filled: false
             horizontalPadding: Design.compactPlainPadding
         }
@@ -139,11 +124,7 @@ Item {
             theme: bar.theme
             iconName: bar.controller.bluetoothIconName()
             iconSize: Design.compactConnectivityIconSize
-            labelSize: Design.compactConnectivityTextSize
-            label: bar.controller.bluetoothExpandedText()
-            iconOnly: !bar.expanded
-            leading: bar.expanded
-            labelMaximumWidth: Math.max(0, width - Design.compactConnectivityIconSize - Design.compactItemSpacing - horizontalPadding * 2)
+            iconOnly: true
             filled: false
             horizontalPadding: Design.compactPlainPadding
         }
@@ -153,8 +134,7 @@ Item {
             width: parent.width
             theme: bar.theme
             controller: bar.controller
-            showPercentage: bar.expanded
-            leading: bar.expanded
+            showPercentage: false
             filled: false
             horizontalPadding: Design.compactPlainPadding
         }

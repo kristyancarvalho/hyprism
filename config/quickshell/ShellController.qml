@@ -934,6 +934,10 @@ Item {
     }
 
     function mediaNext() {
+    function mediaPlaying() {
+        return mediaAvailable() && mediaPlayer.isPlaying === true
+    }
+
         if (mediaPlayer && mediaPlayer.canGoNext) mediaPlayer.next()
     }
 

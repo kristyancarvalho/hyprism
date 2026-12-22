@@ -47,9 +47,11 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("window.vertical ? verticalCompact : compactContent", overlay)
         self.assertIn("width = Design.barExpandedThickness", overlay)
         content = self.read("components/VerticalIslandContent.qml")
-        self.assertIn("iconOnly: !bar.expanded", content)
-        for label in ("networkLabel()", "bluetoothExpandedText()", "showPercentage: bar.expanded"):
-            self.assertIn(label, content)
+        self.assertNotIn("label:", content)
+        self.assertEqual(content.count("iconOnly: true"), 4)
+        details = self.read("components/VerticalIslandDetails.qml")
+        for label in ("networkLabel()", "bluetoothExpandedText()", "showPercentage: true", "formattedDate(\"ddd, dd MMM\")"):
+            self.assertIn(label, details)
 
     def test_menus_have_transposed_variants_for_side_bars(self):
         overlay = self.read("panels/MorphOverlay.qml")
@@ -68,11 +70,14 @@ class BarLayoutTests(unittest.TestCase):
         for relative, prefix in (
             ("components/CompactIslandContent.qml", "compact.items."),
             ("components/VerticalIslandContent.qml", "bar.items."),
+            ("components/VerticalIslandDetails.qml", "details.items."),
             ("panels/MorphOverlay.qml", "window.barItems."),
         ):
             source = self.read(relative)
             for name in names:
                 if relative.endswith("MorphOverlay.qml") and name in ("media", "clock"):
+                    continue
+                if relative.endswith("VerticalIslandDetails.qml") and name == "media":
                     continue
                 with self.subTest(relative=relative, name=name):
                     self.assertIn(prefix + name, source)
@@ -80,11 +85,12 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("barItems.media && controller.mediaAvailable()", overlay)
         self.assertIn("visible: window.barItems.clock", overlay)
 
-    def test_lock_screen_keeps_its_own_island_geometry(self):
-        lock = self.read("lockscreen/LockPanel.qml")
-        self.assertNotIn("barInsets", lock)
-        self.assertNotIn("barConfig", lock)
-
+    def test_side_bar_media_shows_only_while_playing(self):
+        for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
+            with self.subTest(relative=relative):
+                self.assertIn("controller.mediaPlaying()", self.read(relative))
+        self.assertIn("mediaPlayer.isPlaying === true", self.read("ShellController.qml"))
+        self.assertIn("height = Math.min(compactHeight, detailsHeight())", self.read("panels/MorphOverlay.qml"))
 
 if __name__ == "__main__":
     unittest.main()

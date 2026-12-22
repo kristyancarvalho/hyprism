@@ -60,6 +60,27 @@ PanelWindow {
     readonly property alias surfaceItem: morphSurface
     readonly property real morphRadius: morphFrom.radius + (morphTarget.radius - morphFrom.radius) * morphProgress
 
+    function detailsHeight() {
+        const items = barItems
+        const weather = items.weather && controller.weather.temperature !== null
+        const hasTime = items.clock || weather
+        const media = items.media && controller.mediaPlaying()
+        const status = items.network || items.bluetooth && controller.system.bluetooth.available || items.battery && controller.system.battery.available
+        const rows = []
+        if (items.workspaces) rows.push(Design.workspaceCellSize)
+        if (items.workspaces && (hasTime || media || status)) rows.push(1)
+        if (controller.recording) rows.push(Design.compactItemHeight)
+        if (notifications.doNotDisturb) rows.push(Design.compactItemHeight)
+        if (hasTime) rows.push(items.clock ? 40 : Design.compactItemHeight)
+        if (media) rows.push(Design.compactItemHeight)
+        if (status && (hasTime || media || items.workspaces)) rows.push(1)
+        if (items.network) rows.push(Design.compactItemHeight)
+        if (items.bluetooth && controller.system.bluetooth.available) rows.push(Design.compactItemHeight)
+        if (items.battery && controller.system.battery.available) rows.push(Design.compactItemHeight)
+        const content = rows.reduce((sum, row) => sum + row, 0) + Math.max(0, rows.length - 1) * Design.spacingSm
+        return Math.max(minimumHeight, Math.round(content + Design.spacingLg * 2))
+    }
+
     function geometryForMode(mode) {
         let width = compactWidth
         let height = compactHeight
@@ -67,7 +88,7 @@ PanelWindow {
             return { width: compactWidth, height: compactHeight, radius: compactRadius }
         } else if (mode === "hover" && vertical) {
             width = Design.barExpandedThickness
-            height = fill ? compactHeight : Math.max(compactHeight, 460)
+            height = Math.min(compactHeight, detailsHeight())
         } else if (mode === "hover") {
             width = fill ? compactWidth : Math.min(safeWidth, 860)
             height = mediaShown ? 88 : 64
@@ -306,19 +327,17 @@ PanelWindow {
             controller: window.controller
             theme: window.theme
             notifications: window.notifications
-            expanded: false
         }
     }
 
     Component {
         id: verticalExpanded
 
-        VerticalIslandContent {
+        VerticalIslandDetails {
             shellScreen: window.shellScreen
             controller: window.controller
             theme: window.theme
             notifications: window.notifications
-            expanded: true
         }
     }
 
