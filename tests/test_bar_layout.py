@@ -60,6 +60,26 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("columns: panel.vertical ? 1 : 2", self.read("panels/RecordingSelector.qml"))
         self.assertIn("readonly property int columns: vertical ? 1 : 3", self.read("panels/PowerMenu.qml"))
 
+    def test_every_bar_element_can_be_hidden_in_every_bar_variant(self):
+        names = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
+        design = self.read("Design.qml")
+        for name in names:
+            self.assertIn(f'"{name}"', design)
+        for relative, prefix in (
+            ("components/CompactIslandContent.qml", "compact.items."),
+            ("components/VerticalIslandContent.qml", "bar.items."),
+            ("panels/MorphOverlay.qml", "window.barItems."),
+        ):
+            source = self.read(relative)
+            for name in names:
+                if relative.endswith("MorphOverlay.qml") and name in ("media", "clock"):
+                    continue
+                with self.subTest(relative=relative, name=name):
+                    self.assertIn(prefix + name, source)
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn("barItems.media && controller.mediaAvailable()", overlay)
+        self.assertIn("visible: window.barItems.clock", overlay)
+
     def test_lock_screen_keeps_its_own_island_geometry(self):
         lock = self.read("lockscreen/LockPanel.qml")
         self.assertNotIn("barInsets", lock)

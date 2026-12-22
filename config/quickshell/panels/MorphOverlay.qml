@@ -21,6 +21,8 @@ PanelWindow {
     readonly property int availableWidth: shellScreen ? shellScreen.width : 1024
     readonly property int availableHeight: shellScreen ? shellScreen.height : 768
     readonly property string edge: controller.barEdge
+    readonly property var barItems: controller.barItems
+    readonly property bool mediaShown: barItems.media && controller.mediaAvailable()
     readonly property string align: controller.barAlign
     readonly property bool fill: controller.barFill
     readonly property bool vertical: controller.barVertical
@@ -68,7 +70,7 @@ PanelWindow {
             height = fill ? compactHeight : Math.max(compactHeight, 460)
         } else if (mode === "hover") {
             width = fill ? compactWidth : Math.min(safeWidth, 860)
-            height = controller.mediaAvailable() ? 88 : 64
+            height = mediaShown ? 88 : 64
         } else if (mode === "launcher") {
             width = Math.min(safeWidth, vertical ? 440 : 720)
             height = Design.launcherHeight(controller.launcherResultCount)
@@ -333,6 +335,7 @@ PanelWindow {
                 spacing: Design.spacingSm
 
             WorkspaceStrip {
+                visible: window.barItems.workspaces
                 Layout.alignment: Qt.AlignVCenter
                 shellScreen: window.shellScreen
                 theme: window.theme
@@ -346,7 +349,7 @@ PanelWindow {
                 clip: true
 
                 MediaStrip {
-                    visible: controller.mediaAvailable() && !controller.recording
+                    visible: window.mediaShown && !controller.recording
                     anchors {
                         left: mediaDnd.right
                         right: parent.right
@@ -360,7 +363,7 @@ PanelWindow {
 
                 DndIndicator {
                     id: mediaDnd
-                    visible: controller.mediaAvailable() && !controller.recording && (active || opacity > 0)
+                    visible: window.mediaShown && !controller.recording && (active || opacity > 0)
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     theme: window.theme
@@ -368,7 +371,7 @@ PanelWindow {
                 }
 
                 Row {
-                    visible: !controller.mediaAvailable() && !controller.recording
+                    visible: !window.mediaShown && !controller.recording
                     anchors.centerIn: parent
                     spacing: Design.compactItemSpacing
 
@@ -379,6 +382,8 @@ PanelWindow {
                     }
 
                     Column {
+                        visible: window.barItems.clock
+
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: controller.formattedDate("HH:mm")
@@ -442,7 +447,7 @@ PanelWindow {
                 spacing: Design.compactItemSpacing
 
                 CompactBarItem {
-                    visible: controller.weather.temperature !== null
+                    visible: window.barItems.weather && controller.weather.temperature !== null
                     theme: window.theme
                     iconName: controller.weatherIconName(controller.weather.weatherCode)
                     label: Math.round(Design.safeNumber(controller.weather.temperature, 0)) + "°"
@@ -452,6 +457,7 @@ PanelWindow {
                 }
 
                 CompactBarItem {
+                    visible: window.barItems.network
                     theme: window.theme
                     iconName: controller.networkIconName()
                     iconSize: Design.compactConnectivityIconSize
@@ -463,7 +469,7 @@ PanelWindow {
                 }
 
                 CompactBarItem {
-                    visible: controller.system.bluetooth.available
+                    visible: window.barItems.bluetooth && controller.system.bluetooth.available
                     theme: window.theme
                     iconName: controller.bluetoothIconName()
                     iconSize: Design.compactConnectivityIconSize
@@ -475,6 +481,7 @@ PanelWindow {
                 }
 
                 BatteryStatus {
+                    visible: window.barItems.battery && controller.system.battery.available
                     theme: window.theme
                     controller: window.controller
                     showPercentage: window.morphWidth >= 800
