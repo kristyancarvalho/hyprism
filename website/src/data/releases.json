@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.4.0",
+    "version": "0.4.0",
+    "title": "Hyprism 0.4.0",
+    "publishedAt": "2026-12-22T08:34:38Z",
+    "url": "https://github.com/kristyancarvalho/hyprism/releases/tag/v0.4.0",
+    "tagUrl": "https://github.com/kristyancarvalho/hyprism/tree/v0.4.0",
+    "body": "## Changes\n\n- New Settings panel, opened with the gear button next to the battery indicator in the Hub. It holds the theme options that used to live behind the Light theme tile, plus new bar and desktop widget controls, and a single Reset to defaults button at the top.\n- The Light theme tile is now a plain toggle.\n- Configurable bar: top, bottom, left or right edge, start, center or end alignment, a full width mode like traditional panels, four length and thickness presets, and a choice of which elements it shows.\n- Left and right bars show only icons and widen on hover to reveal the network, Bluetooth device, battery, time, weather and media. Menus open from the bar edge, and the power menu, window switcher and recording selector have a vertical layout.\n- The lock screen password prompt follows the bar's edge, alignment and size, since it morphs into the bar when you unlock.\n- A toggle per desktop widget and one for all of them in Settings.\n- The battery indicator now only appears on machines with a system battery, not when a wireless mouse or headset reports one.\n- New `hyprism-shell bar`, `hyprism-shell settings reset` and `hyprism-shell --version` commands, and `hyprism-shell open settings`. `openThemeSettings` and `openThemeSchedule` keep working as aliases of `openSettings`.\n\nExisting configurations keep working: without a `shell.bar` section the bar size is mapped from `islandWidth` and `compactHeight` to the nearest preset.\n\n**Full changelog:** https://github.com/kristyancarvalho/hyprism/compare/v0.3.0...v0.4.0\n"
+  },
+  {
     "tag": "v0.3.0",
     "version": "0.3.0",
     "title": "Hyprism 0.3.0",
